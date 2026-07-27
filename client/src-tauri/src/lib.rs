@@ -1,0 +1,130 @@
+pub mod cache;
+
+use active_win_pos_rs::get_active_window;
+use chrono::Utc;
+use reqwest::Client;
+use serde_json::json;
+use tokio::time::{sleep, Duration};
+
+const TELEMETRY_ENDPOINT: &str = "http://localhost:8080/api/v1/telemetry";
+const DEVICE_ID: &str = "machine-1";
+const POLL_INTERVAL_SECS: u64 = 60;
+
+// Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
+#[tauri::command]
+fn greet(name: &str) -> String {
+    format!("Hello, {}! You've been greeted from Rust!", name)
+}
+
+/// Attempts to upload a batch of log entries to the backend.
+/// Returns true if the upload succeeded.
+async fn upload_batch(client: &Client, logs_payload: serde_json::Value) -> bool {
+    match client.post(TELEMETRY_ENDPOINT).json(&logs_payload).send().await {
+        Ok(resp) if resp.status().is_success() => true,
+        Ok(resp) => {
+            eprintln!("[telemetry] Server returned error: {}", resp.status());
+            false
+        }
+        Err(e) => {
+            eprintln!("[telemetry] Network error: {}", e);
+            false
+        }
+    }
+}
+
+/// Background loop: runs every 60 seconds, captures the active window,
+/// handles offline queuing and reconnection flush.
+async fn telemetry_loop() {
+    let client = Client::new();
+
+    loop {
+        // ── Reconnection Logic ────────────────────────────────────────────────
+        // If there are cached offline logs, attempt to flush them first.
+        if let Ok(cached) = cache::get_all_logs() {
+            if !cached.is_empty() {
+                println!("[telemetry] Flushing {} cached log(s) to server...", cached.len());
+
+                let log_entries: Vec<serde_json::Value> = cached
+                    .iter()
+                    .map(|log| {
+                        json!({
+                            "window_title":    log.window_title,
+                            "executable_name": log.executable_name,
+                            "recorded_at":     log.recorded_at,
+                        })
+                    })
+                    .collect();
+
+                let payload = json!({
+                    "device_id": DEVICE_ID,
+                    "logs": log_entries,
+                });
+
+                if upload_batch(&client, payload).await {
+                    println!("[telemetry] Flush succeeded — clearing local cache.");
+                    let _ = cache::clear_logs();
+                } else {
+                    eprintln!("[telemetry] Flush failed — keeping cache, will retry next tick.");
+                }
+            }
+        }
+
+        // ── Capture Active Window ─────────────────────────────────────────────
+        let recorded_at = Utc::now().to_rfc3339();
+
+        let (window_title, executable_name) = match get_active_window() {
+            Ok(win) => (win.title, win.app_name),
+            Err(e) => {
+                eprintln!("[telemetry] Could not get active window: {}", e);
+                sleep(Duration::from_secs(POLL_INTERVAL_SECS)).await;
+                continue;
+            }
+        };
+
+        // ── Build & Send Payload ──────────────────────────────────────────────
+        let payload = json!({
+            "device_id": DEVICE_ID,
+            "logs": [{
+                "window_title":    window_title,
+                "executable_name": executable_name,
+                "recorded_at":     recorded_at,
+            }]
+        });
+
+        println!(
+            "[telemetry] Sending: [{recorded_at}] {executable_name} — {window_title}",
+            recorded_at     = recorded_at,
+            executable_name = executable_name,
+            window_title    = window_title,
+        );
+
+        // ── Network Logic ─────────────────────────────────────────────────────
+        if upload_batch(&client, payload).await {
+            // Upload succeeded; ensure any stale cache is wiped
+            let _ = cache::clear_logs();
+        } else {
+            // Offline — persist to local SQLite cache
+            eprintln!("[telemetry] Upload failed — saving to offline cache.");
+            if let Err(e) = cache::insert_log(&window_title, &executable_name, &recorded_at) {
+                eprintln!("[telemetry] Failed to write to cache: {}", e);
+            }
+        }
+
+        sleep(Duration::from_secs(POLL_INTERVAL_SECS)).await;
+    }
+}
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
+        .invoke_handler(tauri::generate_handler![greet])
+        .setup(|_app| {
+            // Spawn the background telemetry task silently at app start.
+            // Tauri's async runtime is Tokio, so tokio::spawn works directly.
+            tokio::spawn(telemetry_loop());
+            Ok(())
+        })
+        .run(tauri::generate_context!())
+        .expect("error while running tauri application");
+}
