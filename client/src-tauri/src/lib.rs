@@ -36,6 +36,24 @@ async fn upload_batch(client: &Client, logs_payload: serde_json::Value) -> bool 
 /// handles offline queuing and reconnection flush.
 async fn telemetry_loop() {
     let client = Client::new();
+    let device_id = "machine-1";
+
+    // 1. Send an initial heartbeat on client startup to ensure registration in PostgreSQL
+    let heartbeat_payload = serde_json::json!({
+        "device_id": device_id,
+        "name": "Employee Desktop 1"
+    });
+
+    if let Err(e) = client
+        .post("http://localhost:8080/api/v1/heartbeat")
+        .json(&heartbeat_payload)
+        .send()
+        .await
+    {
+        eprintln!("[heartbeat] Initial startup heartbeat failed: {}", e);
+    } else {
+        println!("[heartbeat] Device successfully registered with server.");
+    }
 
     loop {
         // ── Reconnection Logic ────────────────────────────────────────────────
@@ -75,7 +93,7 @@ async fn telemetry_loop() {
         let (window_title, executable_name) = match get_active_window() {
             Ok(win) => (win.title, win.app_name),
             Err(e) => {
-                eprintln!("[telemetry] Could not get active window: {}", e);
+                eprintln!("[telemetry] Could not get active window: {:?}", e);
                 sleep(Duration::from_secs(POLL_INTERVAL_SECS)).await;
                 continue;
             }
@@ -121,8 +139,9 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![greet])
         .setup(|_app| {
             // Spawn the background telemetry task silently at app start.
-            // Tauri's async runtime is Tokio, so tokio::spawn works directly.
-            tokio::spawn(telemetry_loop());
+            // Must use tauri::async_runtime::spawn — the setup hook is sync
+            // and tokio::spawn panics here because the reactor isn't active yet.
+            tauri::async_runtime::spawn(telemetry_loop());
             Ok(())
         })
         .run(tauri::generate_context!())
