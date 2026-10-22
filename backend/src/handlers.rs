@@ -1,5 +1,5 @@
 use axum::{
-    extract::State,
+    extract::{Path, State},
     http::StatusCode,
     response::IntoResponse,
     Json,
@@ -7,10 +7,14 @@ use axum::{
 use chrono::Utc;
 use sqlx::{PgPool, QueryBuilder};
 use tracing::error;
+use uuid::Uuid;
 
 use crate::models::{
-    HeartbeatRequest, HeartbeatResponse, TelemetryRequest, TelemetryResponse,
+    AddBlocklistRequest, BlocklistEntry, HeartbeatRequest, HeartbeatResponse, TelemetryLogRow,
+    TelemetryRequest, TelemetryResponse,
 };
+
+// ── Heartbeat ────────────────────────────────────────────────────────────────
 
 /// POST /api/v1/heartbeat
 /// Upserts employee record in employees and updates last_seen = NOW()
@@ -45,6 +49,8 @@ pub async fn heartbeat_handler(
 
     Ok((StatusCode::OK, Json(response)))
 }
+
+// ── Telemetry ─────────────────────────────────────────────────────────────────
 
 /// POST /api/v1/telemetry
 /// Batch inserts array into telemetry_logs table
@@ -85,7 +91,32 @@ pub async fn telemetry_handler(
     ))
 }
 
-/// GET /api/v1/blocklist
+/// GET /api/v1/telemetry
+/// Returns the last 200 telemetry log rows, newest first (for dashboard)
+pub async fn get_telemetry_handler(
+    State(pool): State<PgPool>,
+) -> Result<impl IntoResponse, (StatusCode, String)> {
+    let rows = sqlx::query_as::<_, TelemetryLogRow>(
+        r#"
+        SELECT id, device_id, window_title, executable_name, recorded_at
+        FROM telemetry_logs
+        ORDER BY recorded_at DESC
+        LIMIT 200
+        "#,
+    )
+    .fetch_all(&pool)
+    .await
+    .map_err(|e| {
+        error!("Failed to fetch telemetry logs: {:?}", e);
+        (StatusCode::INTERNAL_SERVER_ERROR, "Database error".to_string())
+    })?;
+
+    Ok((StatusCode::OK, Json(rows)))
+}
+
+// ── Blocklist ─────────────────────────────────────────────────────────────────
+
+/// GET /api/v1/blocklist (Tauri client — returns Vec<String> for compatibility)
 /// Fetches all active patterns from global_blocklist
 pub async fn blocklist_handler(
     State(pool): State<PgPool>,
@@ -101,4 +132,73 @@ pub async fn blocklist_handler(
     })?;
 
     Ok((StatusCode::OK, Json(patterns)))
+}
+
+/// GET /api/v1/blocklist/entries (Dashboard — returns full BlocklistEntry rows)
+pub async fn get_blocklist_handler(
+    State(pool): State<PgPool>,
+) -> Result<impl IntoResponse, (StatusCode, String)> {
+    let entries = sqlx::query_as::<_, BlocklistEntry>(
+        "SELECT id, pattern, is_active, created_at FROM global_blocklist ORDER BY created_at DESC",
+    )
+    .fetch_all(&pool)
+    .await
+    .map_err(|e| {
+        error!("Failed to fetch blocklist entries: {:?}", e);
+        (StatusCode::INTERNAL_SERVER_ERROR, "Database error".to_string())
+    })?;
+
+    Ok((StatusCode::OK, Json(entries)))
+}
+
+/// POST /api/v1/blocklist/entries
+/// Inserts a new pattern into global_blocklist
+pub async fn add_blocklist_handler(
+    State(pool): State<PgPool>,
+    Json(payload): Json<AddBlocklistRequest>,
+) -> Result<impl IntoResponse, (StatusCode, String)> {
+    let pattern = payload.pattern.trim().to_lowercase();
+    if pattern.is_empty() {
+        return Err((StatusCode::BAD_REQUEST, "Pattern cannot be empty".to_string()));
+    }
+
+    let entry = sqlx::query_as::<_, BlocklistEntry>(
+        r#"
+        INSERT INTO global_blocklist (id, pattern)
+        VALUES (gen_random_uuid(), $1)
+        ON CONFLICT (pattern) DO UPDATE SET is_active = true
+        RETURNING id, pattern, is_active, created_at
+        "#,
+    )
+    .bind(&pattern)
+    .fetch_one(&pool)
+    .await
+    .map_err(|e| {
+        error!("Failed to insert blocklist entry: {:?}", e);
+        (StatusCode::INTERNAL_SERVER_ERROR, "Database error".to_string())
+    })?;
+
+    Ok((StatusCode::CREATED, Json(entry)))
+}
+
+/// DELETE /api/v1/blocklist/entries/:id
+/// Hard-deletes a blocklist entry by UUID
+pub async fn delete_blocklist_handler(
+    State(pool): State<PgPool>,
+    Path(id): Path<Uuid>,
+) -> Result<impl IntoResponse, (StatusCode, String)> {
+    let result = sqlx::query("DELETE FROM global_blocklist WHERE id = $1")
+        .bind(id)
+        .execute(&pool)
+        .await
+        .map_err(|e| {
+            error!("Failed to delete blocklist entry: {:?}", e);
+            (StatusCode::INTERNAL_SERVER_ERROR, "Database error".to_string())
+        })?;
+
+    if result.rows_affected() == 0 {
+        return Err((StatusCode::NOT_FOUND, "Entry not found".to_string()));
+    }
+
+    Ok(StatusCode::NO_CONTENT)
 }

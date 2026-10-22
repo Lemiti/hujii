@@ -3,7 +3,7 @@ mod handlers;
 mod models;
 
 use axum::{
-    routing::{get, post},
+    routing::{delete, get, post},
     Router,
 };
 use std::net::SocketAddr;
@@ -31,9 +31,19 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // Group API v1 endpoints
     let api_v1 = Router::new()
+        // Heartbeat
         .route("/heartbeat", post(handlers::heartbeat_handler))
+        // Telemetry — POST for Tauri client ingestion, GET for dashboard
         .route("/telemetry", post(handlers::telemetry_handler))
-        .route("/blocklist", get(handlers::blocklist_handler));
+        .route("/telemetry", get(handlers::get_telemetry_handler))
+        // Blocklist — GET for Tauri client (Vec<String>), entries sub-path for dashboard
+        .route("/blocklist", get(handlers::blocklist_handler))
+        .route("/blocklist/entries", get(handlers::get_blocklist_handler))
+        .route("/blocklist/entries", post(handlers::add_blocklist_handler))
+        .route(
+            "/blocklist/entries/:id",
+            delete(handlers::delete_blocklist_handler),
+        );
 
     // Construct application router
     let app = Router::new()
