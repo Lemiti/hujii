@@ -1,0 +1,153 @@
+//! End-to-end run of the whole API against the database in `.env`, driving
+//! the router in-process (nothing listens on a port). It signs up a throwaway
+//! company and deletes it afterwards.
+//!
+//!   cargo test -- --ignored --nocapture
+
+use axum::{body::Body, http::Request, Router};
+use chrono::{Duration, Utc};
+use serde_json::{json, Value};
+use tower::ServiceExt;
+use uuid::Uuid;
+
+async fn call(app: &Router, method: &str, path: &str, token: &str, body: Option<Value>) -> (u16, Value) {
+    let mut request = Request::builder().method(method).uri(format!("/api/v1{path}"));
+    if !token.is_empty() {
+        request = request.header("authorization", format!("Bearer {token}"));
+    }
+    let body = match body {
+        Some(value) => {
+            request = request.header("content-type", "application/json");
+            Body::from(value.to_string())
+        }
+        None => Body::empty(),
+    };
+    let response = app.clone().oneshot(request.body(body).unwrap()).await.unwrap();
+    let status = response.status().as_u16();
+    let bytes = axum::body::to_bytes(response.into_body(), 20_000_000).await.unwrap();
+    (status, serde_json::from_slice(&bytes).unwrap_or(Value::Null))
+}
+
+fn check(label: &str, (status, body): (u16, Value), expected: u16) -> Value {
+    assert_eq!(status, expected, "{label}: {body}");
+    println!("ok  {label}");
+    body
+}
+
+#[tokio::test]
+#[ignore = "writes to the database in .env"]
+async fn whole_flow() {
+    dotenvy::dotenv().ok();
+    std::env::set_var("UPLOAD_DIR", std::env::temp_dir().join("hujii-e2e"));
+    std::env::set_var("CLOUDINARY_CLOUD_NAME", "");
+    let config = crate::config::Config::from_env();
+    let pool = crate::db::init_pool(&config.database_url).await.unwrap();
+    let app = crate::app(crate::state::AppState { pool: pool.clone(), config });
+
+    let email = format!("e2e-{}@testco.test", Uuid::new_v4());
+    let signup = json!({ "company_name": "E2E Throwaway", "admin_name": "E2E", "email": email, "password": "e2e-password-1" });
+    let owner = check("signup", call(&app, "POST", "/auth/company/signup", "", Some(signup.clone())).await, 200);
+    let company_id: Uuid = owner["company_id"].as_str().unwrap().parse().unwrap();
+
+    // Run the checks in a task so the throwaway company is removed even if one fails.
+    let flow = tokio::spawn(flow(app, email, signup, owner, company_id)).await;
+
+    sqlx::query("DELETE FROM companies WHERE id = $1").bind(company_id).execute(&pool).await.unwrap();
+    let _ = std::fs::remove_dir_all(std::env::temp_dir().join("hujii-e2e"));
+    flow.unwrap();
+}
+
+async fn flow(app: Router, email: String, signup: Value, owner: Value, company_id: Uuid) {
+    let admin = owner["token"].as_str().unwrap().to_string();
+    let a = admin.as_str();
+    check("duplicate email refused", call(&app, "POST", "/auth/company/signup", "", Some(signup)).await, 409);
+    check("login", call(&app, "POST", "/auth/company/login", "", Some(json!({"email": email, "password": "e2e-password-1"}))).await, 200);
+    check("me", call(&app, "GET", "/company/me", a, None).await, 200);
+    check("no token refused", call(&app, "GET", "/company/people", "", None).await, 401);
+
+    let person = check("add person", call(&app, "POST", "/company/employees", a, Some(json!({"name": "Sam Tester"}))).await, 200);
+    let person_id = person["id"].as_str().unwrap().to_string();
+    let code = check("enrollment code", call(&app, "POST", &format!("/company/employees/{person_id}/enrollment-token"), a, None).await, 200);
+    let enroll = json!({"token": code["code"], "hostname": "E2E-PC", "os": "windows"});
+    let device = check("enroll", call(&app, "POST", "/device/enroll", "", Some(enroll.clone())).await, 200);
+    let d = device["device_token"].as_str().unwrap();
+    check("code works once", call(&app, "POST", "/device/enroll", "", Some(enroll)).await, 400);
+
+    check("heartbeat", call(&app, "POST", "/device/heartbeat", d, None).await, 200);
+    check("add rule", call(&app, "POST", "/company/blocklist", a, Some(json!({"pattern": "Steam"}))).await, 200);
+    let rules = check("agent gets rules", call(&app, "GET", "/device/blocklist", d, None).await, 200);
+    assert_eq!(rules, json!(["steam"]));
+
+    let now = Utc::now();
+    let logs = json!({"logs": [
+        {"window_title": "budget - Excel", "executable_name": "Microsoft Excel", "recorded_at": now},
+        {"window_title": "YouTube - Chrome", "executable_name": "Google Chrome", "recorded_at": now},
+    ]});
+    check("telemetry", call(&app, "POST", "/device/telemetry", d, Some(logs)).await, 200);
+    let sample = json!({"sampled_at": now, "active_seconds": 60, "idle_seconds": 0, "keystroke_count": 12, "click_count": 3});
+    check("activity", call(&app, "POST", "/device/activity", d, Some(sample)).await, 200);
+
+    check("capture request", call(&app, "POST", &format!("/company/devices/{}/capture-now", first_device(&app, a).await), a, None).await, 200);
+    let commands = check("agent sees request", call(&app, "GET", "/device/commands", d, None).await, 200);
+    let command = commands[0]["id"].as_str().unwrap();
+    assert_eq!(commands[0]["kind"], "take_screenshot", "{commands}");
+    check("complete request", call(&app, "POST", &format!("/device/commands/{command}/complete"), d, None).await, 200);
+    check("signature", call(&app, "GET", "/device/screenshot-upload-signature", d, None).await, 200);
+
+    // Screenshot bytes are not JSON, so this request is built by hand.
+    let stamp = now.to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
+    let upload = Request::post(format!("/api/v1/device/screenshots/upload?trigger=blocklist&taken_at={stamp}"))
+        .header("authorization", format!("Bearer {d}"))
+        .body(Body::from(b"\x89PNG\r\n\x1a\nfake".to_vec()))
+        .unwrap();
+    assert_eq!(app.clone().oneshot(upload).await.unwrap().status().as_u16(), 200);
+    println!("ok  screenshot upload");
+
+    let from = (now - Duration::hours(1)).to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
+    let to = (now + Duration::hours(1)).to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
+    let shots = check("list screenshots", call(&app, "GET", &format!("/company/screenshots?from={from}&to={to}&employee_id={person_id}"), a, None).await, 200);
+    let shot = shots[0]["id"].as_str().unwrap();
+    let image = Request::get(format!("/api/v1/company/screenshots/{shot}/image"))
+        .header("authorization", format!("Bearer {admin}"))
+        .body(Body::empty())
+        .unwrap();
+    assert_eq!(app.clone().oneshot(image).await.unwrap().status().as_u16(), 200);
+    println!("ok  screenshot image");
+    check("image needs sign-in", call(&app, "GET", &format!("/company/screenshots/{shot}/image"), d, None).await, 401);
+
+    let people = check("people", call(&app, "GET", "/company/people", a, None).await, 200);
+    assert_eq!(people[0]["hostname"], "E2E-PC", "{people}");
+    let overview = check("overview", call(&app, "GET", &format!("/company/overview?since={from}"), a, None).await, 200);
+    assert_eq!(overview["counts"]["online"], 1, "{overview}");
+    assert_eq!(overview["counts"]["blocked_today"], 1, "{overview}");
+    let report = check("reports", call(&app, "GET", &format!("/company/reports?from={from}&to={to}&tz_offset=180"), a, None).await, 200);
+    assert_eq!(report["people"][0]["active_seconds"], 60, "{report}");
+    assert!(report["apps"].as_array().unwrap().iter().any(|x| x["classification"] == "unproductive"), "{report}");
+    let feed = check("activity search", call(&app, "GET", &format!("/company/telemetry?from={from}&to={to}&q=excel"), a, None).await, 200);
+    assert_eq!(feed.as_array().unwrap().len(), 1, "{feed}");
+
+    let category = json!({"pattern": "excel", "classification": "neutral"});
+    check("set category", call(&app, "POST", "/company/categories", a, Some(category)).await, 200);
+    check("list categories", call(&app, "GET", "/company/categories", a, None).await, 200);
+    check("rename company", call(&app, "PATCH", "/company/settings", a, Some(json!({"company_name": "E2E Renamed"}))).await, 200);
+    check("subscription", call(&app, "GET", "/company/billing/subscription", a, None).await, 200);
+    check("company token is not super", call(&app, "GET", "/super/companies", a, None).await, 403);
+
+    // A platform admin token signed the same way the server signs one.
+    let secret = std::env::var("JWT_SECRET").unwrap();
+    let boss = crate::auth::issue_super_admin_token(&secret, Uuid::new_v4()).ok().unwrap();
+    check("companies list", call(&app, "GET", "/super/companies", &boss, None).await, 200);
+    check("company detail", call(&app, "GET", &format!("/super/companies/{company_id}"), &boss, None).await, 200);
+    check("suspend", call(&app, "POST", &format!("/super/companies/{company_id}/suspend"), &boss, None).await, 200);
+    check("suspended admin blocked", call(&app, "GET", "/company/me", a, None).await, 403);
+    check("suspended agent blocked", call(&app, "POST", "/device/heartbeat", d, None).await, 403);
+    check("reactivate", call(&app, "POST", &format!("/super/companies/{company_id}/reactivate"), &boss, None).await, 200);
+
+    check("remove person", call(&app, "DELETE", &format!("/company/employees/{person_id}"), a, None).await, 200);
+    check("removed agent refused", call(&app, "POST", "/device/heartbeat", d, None).await, 401);
+}
+
+async fn first_device(app: &Router, admin: &str) -> String {
+    let (_, devices) = call(app, "GET", "/company/devices", admin, None).await;
+    devices[0]["id"].as_str().unwrap().to_string()
+}
