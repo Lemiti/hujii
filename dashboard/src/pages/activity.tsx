@@ -14,7 +14,7 @@ export function PersonSelect({ value, onChange }: { value: string; onChange: (va
   const people = usePeople()
   return (
     <Select value={value || "all"} onValueChange={(next) => onChange(next === "all" ? "" : next)}>
-      <SelectTrigger className="w-52" aria-label="Person">
+      <SelectTrigger className="w-full sm:w-52" aria-label="Person">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -29,7 +29,7 @@ export function PersonSelect({ value, onChange }: { value: string; onChange: (va
 
 export function DayInput({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   return (
-    <Input type="date" className="w-40" aria-label="Day" value={value} max={dayKey()} onChange={(event) => onChange(event.target.value || dayKey())} />
+    <Input type="date" className="w-full sm:w-40" aria-label="Day" value={value} max={dayKey()} onChange={(event) => onChange(event.target.value || dayKey())} />
   )
 }
 
@@ -40,7 +40,7 @@ const columns: ColumnDef<ActivityRow, any>[] = [
   {
     accessorKey: "window_title",
     header: "Window title",
-    cell: ({ row }) => <span className="block max-w-xl truncate text-muted-foreground" title={row.original.window_title}>{row.original.window_title}</span>,
+    cell: ({ row }) => <span className="block max-w-xl break-words text-muted-foreground @2xl:truncate" title={row.original.window_title}>{row.original.window_title}</span>,
   },
 ]
 
@@ -55,7 +55,7 @@ export function ActivityTable({ employeeId, day }: { employeeId: string; day: st
 
   return (
     <div className="space-y-3">
-      <Input className="max-w-sm" placeholder="Search application or window title" value={search} onChange={(event) => setSearch(event.target.value)} />
+      <Input className="w-full sm:max-w-sm" placeholder="Search application or window title" value={search} onChange={(event) => setSearch(event.target.value)} />
       {activity.isError ? (
         <ErrorState error={activity.error} retry={() => activity.refetch()} />
       ) : !activity.data ? (
