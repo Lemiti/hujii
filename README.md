@@ -111,6 +111,7 @@ npm run tauri dev
 |---|---|
 | Landing page | <http://localhost:8080> |
 | API reference | <http://localhost:8080/docs> |
+| Health check | <http://localhost:8080/health> |
 | Manager console | <http://localhost:5173> |
 
 To connect a computer: sign in to the console, open **People**, add a person, and type the code into the agent. A code works once and expires after 15 minutes.
@@ -143,5 +144,6 @@ Hujii is in active development and has not yet run in production.
 
 - [Deployment](docs/deployments/README.md): backend, console and agent
 - [Testing on two or three computers](docs/guide/testing.md)
+- [Test accounts](docs/test-accounts.md)
 - [Brand kit](Design/brand/README.md)
 - [Earlier prototype notes](docs/README.md) (describe version 1)
