@@ -4,7 +4,7 @@
 
 use axum::{
     extract::{Path, State},
-    routing::{delete, get, patch, post},
+    routing::{delete, get, patch, post, put},
     Json, Router,
 };
 use chrono::{DateTime, Utc};
@@ -14,6 +14,7 @@ use uuid::Uuid;
 use crate::auth::{self, SuperAdmin};
 use crate::company_auth;
 use crate::error::AppError;
+use crate::plans;
 use crate::state::AppState;
 
 pub fn public_router() -> Router<AppState> {
@@ -32,6 +33,7 @@ pub fn admin_router() -> Router<AppState> {
         .route("/admins", get(list_admins).post(add_admin))
         .route("/admins/:id", delete(remove_admin))
         .route("/password", post(change_password))
+        .route("/pricing", put(save_pricing))
         .route("/audit", get(audit_entries))
 }
 
@@ -428,6 +430,49 @@ async fn save_settings(
         .await?;
     }
     audit(&state, &admin, "settings.update", "operator details").await?;
+    Ok(())
+}
+
+// ── Pricing switch ───────────────────────────────────────────────────────────
+
+/// How long an early-access company keeps its plan once pricing is turned on.
+const EARLY_ACCESS_NOTICE_DAYS: i32 = 30;
+
+#[derive(Deserialize)]
+struct PricingChange {
+    paid: bool,
+}
+
+/// Turning pricing on gives early-access plans an end date rather than ending
+/// them at once, which would delete screenshots. Turning it off removes it.
+async fn save_pricing(
+    admin: SuperAdmin,
+    State(state): State<AppState>,
+    Json(change): Json<PricingChange>,
+) -> Result<(), AppError> {
+    let mut tx = state.pool.begin().await?;
+    sqlx::query(
+        "INSERT INTO platform_settings (key, value) VALUES ($1, $2)
+         ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+    )
+    .bind(plans::PAID_SETTING)
+    .bind(change.paid.to_string())
+    .execute(&mut *tx)
+    .await?;
+    let ends = if change.paid {
+        "UPDATE subscriptions SET current_period_end = NOW() + make_interval(days => $2)
+         WHERE provider = $1 AND status = 'active' AND current_period_end IS NULL"
+    } else {
+        "UPDATE subscriptions SET current_period_end = NULL
+         WHERE provider = $1 AND status = 'active' AND current_period_end > NOW() AND $2 > 0"
+    };
+    sqlx::query(ends)
+        .bind(plans::EARLY_ACCESS)
+        .bind(EARLY_ACCESS_NOTICE_DAYS)
+        .execute(&mut *tx)
+        .await?;
+    tx.commit().await?;
+    audit(&state, &admin, "pricing.update", if change.paid { "paid plans on" } else { "all plans free" }).await?;
     Ok(())
 }
 

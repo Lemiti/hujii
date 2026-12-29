@@ -79,7 +79,11 @@ async fn flow(app: Router, email: String, signup: Value, owner: Value, company_i
     check("free cannot add rules", call(&app, "POST", "/company/blocklist", a, Some(json!({"pattern": "Steam"}))).await, 402);
     let old = (Utc::now() - Duration::days(10)).format("%Y-%m-%dT%H:%M:%SZ");
     check("free has no old history", call(&app, "GET", &format!("/company/telemetry?from={old}"), a, None).await, 402);
-    {
+    let pricing = check("pricing is public", call(&app, "GET", "/public/pricing", "", None).await, 200);
+    if pricing["paid"] == false {
+        let started = check("start a plan free", call(&app, "POST", "/company/billing/checkout", a, Some(json!({"plan": "starter"}))).await, 200);
+        assert!(started["checkout_url"].is_null(), "{started}");
+    } else {
         let db = sqlx::PgPool::connect(&std::env::var("DATABASE_URL").unwrap()).await.unwrap();
         sqlx::query("INSERT INTO subscriptions (company_id, provider, status, plan) VALUES ($1, 'manual', 'active', 'starter')")
             .bind(company_id).execute(&db).await.unwrap();
@@ -163,6 +167,18 @@ async fn flow(app: Router, email: String, signup: Value, owner: Value, company_i
     check("legal edit needs super-admin", call(&app, "GET", "/super/legal/privacy", a, None).await, 403);
     for path in ["/super/legal/terms", "/super/settings", "/super/stats", "/super/subscriptions", "/super/admins", "/super/audit"] {
         check(path, call(&app, "GET", path, &boss, None).await, 200);
+    }
+    // Only while pricing is off, so a shared database is left as it was found.
+    if pricing["paid"] == false {
+        let end = "SELECT current_period_end FROM subscriptions WHERE company_id = $1 AND provider = 'early_access' AND status = 'active'";
+        check("company cannot set pricing", call(&app, "PUT", "/super/pricing", a, Some(json!({"paid": true}))).await, 403);
+        for paid in [true, false] {
+            check("set pricing", call(&app, "PUT", "/super/pricing", &boss, Some(json!({"paid": paid}))).await, 200);
+            let ends: Option<chrono::DateTime<Utc>> = sqlx::query_scalar(end).bind(company_id).fetch_one(&db).await.unwrap();
+            assert_eq!(ends.is_some(), paid, "early access end date");
+            let now = check("pricing reads back", call(&app, "GET", "/public/pricing", "", None).await, 200);
+            assert_eq!(now["paid"], paid);
+        }
     }
     check("cannot remove self", call(&app, "DELETE", &format!("/super/admins/{boss_id}"), &boss, None).await, 400);
     let new = json!({"company_name": "E2E Made By Admin", "email": format!("e2e-{}@testco.test", Uuid::new_v4()), "password": "e2e-password-2"});
