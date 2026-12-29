@@ -1,40 +1,54 @@
-import { Ban, Check, Images, MonitorSmartphone } from "lucide-react"
+import { Ban, Check, Images, Menu, MonitorSmartphone } from "lucide-react"
 import type { ReactNode } from "react"
 import { Link, useParams } from "react-router"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Logo } from "@/components/shared"
+import { ThemeMenu } from "@/components/theme-picker"
 import { PLANS } from "@/lib/api"
 
 function PublicLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-svh flex-col">
       <header className="border-b bg-card">
-        <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
+        <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-5">
           <Link to="/">
             <Logo />
           </Link>
           <div className="flex items-center gap-1 sm:gap-2">
-            <Button asChild variant="ghost">
+            <ThemeMenu />
+            <Button asChild variant="ghost" className="hidden sm:inline-flex">
               <Link to="/pricing">Pricing</Link>
             </Button>
-            <Button asChild variant="ghost">
+            <Button asChild variant="ghost" className="hidden sm:inline-flex">
               <Link to="/signin">Log in</Link>
             </Button>
             <Button asChild>
               <Link to="/signup">Start free trial</Link>
             </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="sm:hidden" aria-label="Open menu">
+                  <Menu />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-40">
+                <DropdownMenuItem asChild><Link to="/pricing">Pricing</Link></DropdownMenuItem>
+                <DropdownMenuItem asChild><Link to="/signin">Log in</Link></DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </nav>
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-12">{children}</main>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-5 sm:py-12">{children}</main>
       <footer className="border-t bg-muted">
         <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-4 px-5 py-8 text-sm text-muted-foreground">
           <p className="max-w-lg">
             Hujii is for employers monitoring company-owned computers. Employees must be told about the monitoring before it starts.
           </p>
-          <div className="flex gap-4 font-medium text-primary">
+          <div className="flex flex-wrap gap-4 font-medium text-primary">
             <Link to="/legal/terms">Terms</Link>
             <Link to="/legal/privacy">Privacy</Link>
             <Link to="/legal/eula">EULA</Link>
@@ -54,11 +68,11 @@ const FEATURES = [
 export function Landing() {
   return (
     <PublicLayout>
-      <h1 className="max-w-3xl text-4xl font-extrabold sm:text-5xl">Know how your team spends its time at work</h1>
-      <p className="mt-5 max-w-2xl text-lg text-muted-foreground">
+      <h1 className="max-w-3xl text-3xl font-extrabold text-balance sm:text-4xl lg:text-5xl">Know how your team spends its time at work</h1>
+      <p className="mt-5 max-w-2xl text-base sm:text-lg text-muted-foreground">
         Hujii gives owners activity records, screenshots and an active-time score for every company computer. Set it up once per computer.
       </p>
-      <div className="mt-8 flex flex-wrap gap-3">
+      <div className="mt-8 flex flex-col gap-3 sm:flex-row">
         <Button asChild size="lg">
           <Link to="/signup">Start free trial</Link>
         </Button>
@@ -66,7 +80,7 @@ export function Landing() {
           <Link to="/pricing">See pricing</Link>
         </Button>
       </div>
-      <div className="mt-14 grid gap-5 md:grid-cols-3">
+      <div className="mt-10 grid gap-5 sm:mt-14 md:grid-cols-3">
         {FEATURES.map(({ icon: Icon, title, text }) => (
           <Card key={title}>
             <CardContent>
@@ -86,7 +100,7 @@ export function Landing() {
 export function Pricing() {
   return (
     <PublicLayout>
-      <h1 className="text-4xl font-extrabold">Simple monthly pricing</h1>
+      <h1 className="text-3xl font-extrabold sm:text-4xl">Simple monthly pricing</h1>
       <p className="mt-3 text-muted-foreground">One flat price per company, paid monthly with Chapa or SantimPay.</p>
       <div className="mt-10 grid gap-5 md:grid-cols-3">
         {PLANS.map((plan) => (
