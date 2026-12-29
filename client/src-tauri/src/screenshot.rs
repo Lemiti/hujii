@@ -29,7 +29,11 @@ struct CloudinaryUploadResponse {
 
 /// `trigger` is one of "interval", "on_demand" or "blocklist".
 pub async fn capture_and_report(client: &Client, device_token: &str, trigger: &str) -> Result<(), String> {
-    let png_bytes = capture_primary_screen_png()?;
+    report(client, device_token, capture_primary_screen_png()?, trigger).await
+}
+
+/// Uploads an image already captured with `capture_primary_screen_png`.
+pub async fn report(client: &Client, device_token: &str, png_bytes: Vec<u8>, trigger: &str) -> Result<(), String> {
     let sig = fetch_upload_signature(client, device_token).await?;
     if sig.cloud_name.is_empty() {
         return upload_to_server(client, device_token, png_bytes, trigger).await;
@@ -57,7 +61,7 @@ async fn upload_to_server(client: &Client, device_token: &str, png: Vec<u8>, tri
     Ok(())
 }
 
-fn capture_primary_screen_png() -> Result<Vec<u8>, String> {
+pub fn capture_primary_screen_png() -> Result<Vec<u8>, String> {
     let screens = Screen::all().map_err(|e| format!("Could not list screens: {e}"))?;
     let screen = screens.first().ok_or("No screen found")?;
     let image = screen.capture().map_err(|e| format!("Screen capture failed: {e}"))?;
