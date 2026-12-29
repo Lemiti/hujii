@@ -51,7 +51,7 @@ To create them on a new database: `cargo +1.90 run --example seed` in `backend/`
 
    Your Wi-Fi must be set to "Private network" for this rule to apply.
 6. **Check from computer B:** open `http://A-IP:8080` in a browser. You should see the Hujii page. **Do not continue until this works.**
-7. Copy `client\src-tauri\target\release\bundle\nsis\Hujii Agent_0.1.0_x64-setup.exe` to B and C.
+7. Copy `client\src-tauri\target\release\bundle\nsis\Hujii Agent_0.1.1_x64-setup.exe` to B and C.
 
 ## Part 1: The platform owner
 

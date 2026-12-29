@@ -43,3 +43,6 @@ pnpm-debug.log*
 
 # Locally stored screenshots (employee data)
 backend/uploads/
+
+# Built agent installers
+client/installer/
