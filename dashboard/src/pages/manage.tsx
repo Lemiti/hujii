@@ -14,7 +14,8 @@ import { Switch } from "@/components/ui/switch"
 import { Confirm, DataTable, EmptyState, ErrorState, Loading, PageHeader, Pill } from "@/components/shared"
 import { api, query, type Category, type Me, type PersonTotal, type Report, type Rule, type Subscription } from "@/lib/api"
 import { ExportMenu } from "@/components/export-menu"
-import { ComparisonTable, Locked, PlanCards, upgrade, usePlan } from "@/components/plans"
+import { ComparisonTable, Locked, PlanCards, upgrade, usePaidPlans, usePlan } from "@/components/plans"
+import { PLANS } from "@/lib/plans"
 import type { ExportReport } from "@/lib/export"
 import { date, dayKey, dayRange, duration, percent, tzOffset } from "@/lib/format"
 import { ThemeSettings } from "@/components/theme-picker"
@@ -247,9 +248,16 @@ export function Reports() {
 export function Billing() {
   const plan = usePlan()
   const subscription = useQuery({ queryKey: ["subscription"], queryFn: () => api<Subscription | null>("/company/billing/subscription") })
+  const paid = usePaidPlans()
+  const queryClient = useQueryClient()
   const checkout = useMutation({
-    mutationFn: (body: { provider: string; plan: string }) => api<{ checkout_url: string }>("/company/billing/checkout", "POST", body),
-    onSuccess: ({ checkout_url }) => window.location.assign(checkout_url),
+    mutationFn: (body: { provider?: string; plan: string }) => api<{ checkout_url: string | null }>("/company/billing/checkout", "POST", body),
+    onSuccess: ({ checkout_url }) => {
+      if (checkout_url) return window.location.assign(checkout_url)
+      toast.success("Your new plan is active")
+      // Plan-gated screens were loaded under the old plan.
+      queryClient.invalidateQueries()
+    },
     onError: (error) => toast.error(error.message),
   })
   const current = plan.data
@@ -278,7 +286,11 @@ export function Billing() {
       <PlanCards
         current={current?.id}
         action={(id) =>
-          id === "free" ? null : (
+          id === "free" ? null : !paid ? (
+            <Button className="w-full" disabled={checkout.isPending || current?.id === id} onClick={() => checkout.mutate({ plan: id })}>
+              {current?.id === id ? "Active" : `Start ${PLANS.find((plan) => plan.id === id)?.name}`}
+            </Button>
+          ) : (
             <>
               <Button className="w-full" disabled={checkout.isPending} onClick={() => checkout.mutate({ provider: "chapa", plan: id })}>Pay with Chapa</Button>
               <Button variant="outline" className="w-full" disabled={checkout.isPending} onClick={() => checkout.mutate({ provider: "santimpay", plan: id })}>Pay with SantimPay</Button>
@@ -287,7 +299,7 @@ export function Billing() {
         }
       />
       <ComparisonTable current={current?.id} />
-      <p className="text-xs text-muted-foreground">Payments are monthly. SantimPay payments are confirmed by our team before the plan changes.</p>
+      <p className="text-xs text-muted-foreground">{paid ? "Payments are monthly. SantimPay payments are confirmed by our team before the plan changes." : "Early access: every plan is free and starts at once. We will tell you before charging."}</p>
     </>
   )
 }
