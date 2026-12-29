@@ -91,9 +91,9 @@ function EnrollSteps({ target }: { target: Target | null }) {
       </DialogHeader>
       {code.isError && <p className="text-sm text-destructive">{code.error.message}</p>}
       {code.data && (
-        <div className="flex items-center justify-between gap-3 rounded-lg bg-muted p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted p-4">
           <div>
-            <p className="font-mono text-3xl font-bold tracking-widest">{code.data.code}</p>
+            <p className="font-mono text-2xl font-bold tracking-widest sm:text-3xl">{code.data.code}</p>
             <p className="mt-1 text-xs text-muted-foreground">Works once. Expires at {time(code.data.expires_at)}.</p>
           </div>
           <Button
@@ -105,7 +105,7 @@ function EnrollSteps({ target }: { target: Target | null }) {
         </div>
       )}
       <p className="text-sm text-muted-foreground">
-        Server address for another computer on your network: <code className="font-mono">http://&lt;this computer's IP&gt;:8080</code>
+        Server address for another computer on your network: <code className="font-mono break-all">http://&lt;this computer's IP&gt;:8080</code>
       </p>
     </>
   )
@@ -161,7 +161,7 @@ export function People() {
         </Button>
       </PageHeader>
       <div className="flex flex-wrap items-center gap-3">
-        <Input className="max-w-xs" placeholder="Search by name or computer" value={search} onChange={(event) => setSearch(event.target.value)} />
+        <Input className="w-full sm:max-w-xs" placeholder="Search by name or computer" value={search} onChange={(event) => setSearch(event.target.value)} />
         <Filter
           value={status}
           onChange={setStatus}
