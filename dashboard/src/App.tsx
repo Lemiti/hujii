@@ -1,129 +1,59 @@
-import { useState } from 'react';
-import {
-  Shield,
-  Activity,
-  LayoutDashboard,
-  ChevronRight,
-  Circle,
-} from 'lucide-react';
-import BlocklistPanel from './components/BlocklistPanel';
-import TelemetryPanel from './components/TelemetryPanel';
-import './App.css';
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { BrowserRouter, Navigate, Route, Routes } from "react-router"
 
-type Tab = 'blocklist' | 'telemetry';
+import { AppShell } from "@/components/app-shell"
+import { Toaster } from "@/components/ui/sonner"
+import { TooltipProvider } from "@/components/ui/tooltip"
+import { ApiError } from "@/lib/api"
+import { Activity, Screenshots } from "@/pages/activity"
+import { SignIn, SignUp } from "@/pages/auth"
+import { Billing, Reports, Rules, Settings } from "@/pages/manage"
+import { Overview } from "@/pages/overview"
+import { People } from "@/pages/people"
+import { PersonDetail } from "@/pages/person"
+import { Landing, Legal, Pricing } from "@/pages/public"
+import { Companies, CompanyPage } from "@/pages/super"
 
-const NAV_ITEMS: { id: Tab; label: string; icon: React.ReactNode; color: string }[] = [
-  {
-    id: 'blocklist',
-    label: 'Blocklist',
-    icon: <Shield size={18} />,
-    color: 'text-red-400',
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      // Retry network hiccups, not refusals such as 401 or 404.
+      retry: (failures, error) => failures < 2 && !(error instanceof ApiError && error.status >= 400 && error.status < 500),
+    },
   },
-  {
-    id: 'telemetry',
-    label: 'Telemetry',
-    icon: <Activity size={18} />,
-    color: 'text-cyan-400',
-  },
-];
+})
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<Tab>('blocklist');
-
-  const now = new Date().toLocaleDateString(undefined, {
-    weekday: 'short',
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
-
   return (
-    <div className="flex h-screen bg-slate-950 overflow-hidden">
-      {/* ── Sidebar ─────────────────────────────────────────────────── */}
-      <aside className="w-64 flex-shrink-0 flex flex-col border-r border-slate-800
-                        bg-slate-900/80 backdrop-blur-sm">
-        {/* Logo */}
-        <div className="px-6 py-5 border-b border-slate-800">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center
-                            shadow-lg shadow-indigo-900/50">
-              <LayoutDashboard size={16} className="text-white" />
-            </div>
-            <div>
-              <h1 className="text-base font-bold text-slate-100 leading-none">Hujii</h1>
-              <p className="text-xs text-slate-500 mt-0.5">Manager Console</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Navigation */}
-        <nav className="flex-1 px-3 py-4 space-y-1">
-          <p className="px-3 text-xs font-semibold text-slate-600 uppercase tracking-widest mb-2">
-            Controls
-          </p>
-          {NAV_ITEMS.map(item => {
-            const isActive = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg
-                             text-sm font-medium transition-all cursor-pointer group
-                             ${isActive
-                               ? 'bg-slate-800 text-slate-100 shadow-sm'
-                               : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'}`}
-              >
-                <span className="flex items-center gap-3">
-                  <span className={isActive ? item.color : 'text-slate-500 group-hover:text-slate-400'}>
-                    {item.icon}
-                  </span>
-                  {item.label}
-                </span>
-                {isActive
-                  ? <ChevronRight size={14} className="text-slate-500" />
-                  : null}
-              </button>
-            );
-          })}
-        </nav>
-
-        {/* Backend status indicator */}
-        <div className="px-6 py-4 border-t border-slate-800">
-          <div className="flex items-center gap-2 text-xs text-slate-500">
-            <Circle size={6} className="text-green-400 fill-green-400 animate-pulse" />
-            <span>Backend · localhost:8080</span>
-          </div>
-          <p className="text-xs text-slate-600 mt-1">{now}</p>
-        </div>
-      </aside>
-
-      {/* ── Main Content ─────────────────────────────────────────────── */}
-      <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Top bar */}
-        <header className="flex-shrink-0 h-14 px-6 flex items-center justify-between
-                           border-b border-slate-800 bg-slate-900/50 backdrop-blur-sm">
-          <div className="flex items-center gap-2 text-slate-300">
-            {NAV_ITEMS.find(n => n.id === activeTab)?.icon}
-            <span className="font-semibold text-slate-100">
-              {NAV_ITEMS.find(n => n.id === activeTab)?.label}
-            </span>
-            <ChevronRight size={14} className="text-slate-600" />
-            <span className="text-slate-500 text-sm">Overview</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-            <span className="text-xs text-slate-500">Live</span>
-          </div>
-        </header>
-
-        {/* Panel content */}
-        <main className="flex-1 overflow-y-auto p-6">
-          <div className="max-w-6xl mx-auto">
-            {activeTab === 'blocklist' && <BlocklistPanel />}
-            {activeTab === 'telemetry' && <TelemetryPanel />}
-          </div>
-        </main>
-      </div>
-    </div>
-  );
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Landing />} />
+            <Route path="/pricing" element={<Pricing />} />
+            <Route path="/legal/:document" element={<Legal />} />
+            <Route path="/signin" element={<SignIn />} />
+            <Route path="/signup" element={<SignUp />} />
+            <Route path="/app" element={<AppShell role="company" />}>
+              <Route index element={<Overview />} />
+              <Route path="people" element={<People />} />
+              <Route path="people/:id" element={<PersonDetail />} />
+              <Route path="activity" element={<Activity />} />
+              <Route path="screenshots" element={<Screenshots />} />
+              <Route path="rules" element={<Rules />} />
+              <Route path="reports" element={<Reports />} />
+              <Route path="billing" element={<Billing />} />
+              <Route path="settings" element={<Settings />} />
+            </Route>
+            <Route path="/admin" element={<AppShell role="super" />}>
+              <Route index element={<Companies />} />
+              <Route path="companies/:id" element={<CompanyPage />} />
+            </Route>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </BrowserRouter>
+        <Toaster richColors />
+      </TooltipProvider>
+    </QueryClientProvider>
+  )
 }
