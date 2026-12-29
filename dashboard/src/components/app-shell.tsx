@@ -29,6 +29,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { Logo, Pill } from "@/components/shared"
+import { ThemeMenu } from "@/components/theme-picker"
 import { api, getSession, setSession, type Me, type Role } from "@/lib/api"
 
 const NAV = {
@@ -103,9 +104,12 @@ export function AppShell({ role }: { role: Role }) {
         </SidebarFooter>
       </Sidebar>
       <SidebarInset className="min-w-0 bg-background">
-        <header className="flex h-14 items-center justify-between border-b bg-card px-4">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b bg-card px-4">
           <SidebarTrigger />
-          {me.isError ? <Pill tone="danger">{me.error.message}</Pill> : <Pill tone="success">Connected</Pill>}
+          <div className="flex min-w-0 items-center gap-2">
+            {me.isError ? <Pill tone="danger">{me.error.message}</Pill> : <Pill tone="success">Connected</Pill>}
+            <ThemeMenu />
+          </div>
         </header>
         <div className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-6">
           <Outlet />
