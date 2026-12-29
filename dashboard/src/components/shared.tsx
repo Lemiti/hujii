@@ -46,11 +46,11 @@ export function Logo({ className }: { className?: string }) {
 export function PageHeader({ title, description, children }: { title: string; description?: string; children?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h1 className="text-2xl font-bold">{title}</h1>
+      <div className="min-w-0">
+        <h1 className="text-2xl font-bold break-words">{title}</h1>
         {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
       </div>
-      {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
+      {children && <div className="flex w-full flex-wrap items-center gap-2 *:grow sm:w-auto sm:*:grow-0">{children}</div>}
     </div>
   )
 }
@@ -207,8 +207,28 @@ export function DataTable<T>({
   if (!table.getRowModel().rows.length) return <>{empty}</>
 
   return (
-    <div className="space-y-3">
-      <div className="overflow-x-auto rounded-xl border bg-card">
+    <div className="@container space-y-3">
+      {/* Narrow spaces get one card per row; wider ones get the table. */}
+      <ul className="space-y-3 @2xl:hidden">
+        {table.getRowModel().rows.map((row) => (
+          <li
+            key={row.id}
+            className={cn("space-y-2 rounded-xl border bg-card p-4 text-sm", onRowClick && "cursor-pointer active:bg-muted")}
+            onClick={onRowClick && (() => onRowClick(row.original))}
+          >
+            {row.getVisibleCells().map((cell) => {
+              const header = cell.column.columnDef.header
+              return (
+                <div key={cell.id} className="flex items-center justify-between gap-4">
+                  {typeof header === "string" && header && <span className="shrink-0 text-xs text-muted-foreground">{header}</span>}
+                  <div className="ml-auto min-w-0 text-right break-words">{flexRender(cell.column.columnDef.cell, cell.getContext())}</div>
+                </div>
+              )
+            })}
+          </li>
+        ))}
+      </ul>
+      <div className="hidden overflow-x-auto rounded-xl border bg-card @2xl:block">
         <Table>
           <TableHeader className="bg-muted">
             {table.getHeaderGroups().map((group) => (
@@ -250,7 +270,7 @@ export function DataTable<T>({
         </Table>
       </div>
       {table.getPageCount() > 1 && (
-        <div className="flex items-center justify-end gap-2 text-sm text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-end gap-2 text-sm text-muted-foreground">
           Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount()}
           <Button size="sm" variant="outline" disabled={!table.getCanPreviousPage()} onClick={() => table.previousPage()}>
             Previous
