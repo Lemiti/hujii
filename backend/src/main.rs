@@ -61,7 +61,7 @@ fn app(state: AppState) -> Router {
         .nest("/auth/company", company_auth::router())
         .nest("/super", super_admin::router().merge(platform::admin_router()).merge(analytics::admin_router()).merge(releases::admin_router()))
         .nest("/agent", releases::agent_router())
-        .nest("/public", platform::public_router().merge(analytics::public_router()))
+        .nest("/public", platform::public_router().merge(analytics::public_router()).merge(plans::public_router()))
         .nest("/company", company::router().merge(insights::router()).merge(media::company_router()).merge(plans::router()))
         .nest("/company/billing", billing::company_router())
         .nest("/device", device::router().merge(media::device_router()))

@@ -67,6 +67,34 @@ pub const FREE_HISTORY_HOURS: i64 = 49;
 /// late renewal does not erase history.
 pub const LAPSE_GRACE_DAYS: i32 = 3;
 
+/// The platform setting an administrator flips to start charging. Until then
+/// (the MVP phase) any company can start any plan at no cost.
+pub const PAID_SETTING: &str = "paid_plans";
+
+/// The subscription provider of a plan started while pricing was off.
+pub const EARLY_ACCESS: &str = "early_access";
+
+pub async fn paid_enabled(pool: &PgPool) -> Result<bool, AppError> {
+    let value: Option<String> = sqlx::query_scalar("SELECT value FROM platform_settings WHERE key = $1")
+        .bind(PAID_SETTING)
+        .fetch_optional(pool)
+        .await?;
+    Ok(value.as_deref() == Some("true"))
+}
+
+#[derive(Serialize)]
+struct Pricing {
+    paid: bool,
+}
+
+async fn pricing(State(state): State<AppState>) -> Result<Json<Pricing>, AppError> {
+    Ok(Json(Pricing { paid: paid_enabled(&state.pool).await? }))
+}
+
+pub fn public_router() -> Router<AppState> {
+    Router::new().route("/pricing", get(pricing))
+}
+
 pub fn by_id(id: &str) -> Option<&'static Plan> {
     PLANS.iter().find(|plan| plan.id == id)
 }
