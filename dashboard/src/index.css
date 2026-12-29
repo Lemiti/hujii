@@ -76,6 +76,23 @@
     --sidebar-accent: #15343a; --sidebar-accent-foreground: #8fd8e4; --sidebar-border: #2c3737; --sidebar-ring: #62c3d3;
 }
 
+/* Colour themes (see lib/theme-store.ts). Petrol is the default above. */
+:root[data-accent="ocean"] { --accent-h: #1d5fd1; --accent-soft: #e4edfc; }
+:root[data-accent="violet"] { --accent-h: #6d3fc4; --accent-soft: #efe9fb; }
+:root[data-accent="forest"] { --accent-h: #27703a; --accent-soft: #e4f2e7; }
+:root[data-accent="rose"] { --accent-h: #b3265e; --accent-soft: #fbe7ef; }
+.dark[data-accent="ocean"] { --accent-h: #86b0ff; --accent-soft: #1a2b4d; }
+.dark[data-accent="violet"] { --accent-h: #bda2f7; --accent-soft: #2d2248; }
+.dark[data-accent="forest"] { --accent-h: #82cd91; --accent-soft: #183620; }
+.dark[data-accent="rose"] { --accent-h: #f593b8; --accent-soft: #431b2c; }
+
+:root[data-accent]:not([data-accent="petrol"]) {
+    --primary: var(--accent-h); --accent: var(--accent-soft); --accent-foreground: var(--accent-h);
+    --ring: var(--accent-h); --chart-1: var(--accent-h); --chart-5: var(--accent-h);
+    --sidebar-primary: var(--accent-h); --sidebar-accent: var(--accent-soft);
+    --sidebar-accent-foreground: var(--accent-h); --sidebar-ring: var(--accent-h);
+}
+
 @layer base {
   h1, h2, h3 {
     @apply font-heading tracking-tight;
