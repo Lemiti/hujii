@@ -34,6 +34,11 @@ pub fn company_router() -> Router<AppState> {
     Router::new().route("/screenshots/:id/image", get(image))
 }
 
+/// Removes screenshots a deleted company had on this server's disk.
+pub async fn remove_company_files(company_id: Uuid) {
+    let _ = tokio::fs::remove_dir_all(root().join(company_id.to_string())).await;
+}
+
 fn root() -> PathBuf {
     PathBuf::from(std::env::var("UPLOAD_DIR").unwrap_or_else(|_| "uploads".to_string()))
 }

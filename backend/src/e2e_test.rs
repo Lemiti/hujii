@@ -76,7 +76,9 @@ async fn flow(app: Router, email: String, signup: Value, owner: Value, company_i
     check("heartbeat", call(&app, "POST", "/device/heartbeat", d, None).await, 200);
     check("add rule", call(&app, "POST", "/company/blocklist", a, Some(json!({"pattern": "Steam"}))).await, 200);
     let rules = check("agent gets rules", call(&app, "GET", "/device/blocklist", d, None).await, 200);
-    assert_eq!(rules, json!(["steam"]));
+    let mut rules: Vec<&str> = rules.as_array().unwrap().iter().filter_map(Value::as_str).collect();
+    rules.sort_unstable();
+    assert_eq!(rules, ["facebook", "netflix", "steam", "tiktok"]);
 
     let now = Utc::now();
     let logs = json!({"logs": [
@@ -135,7 +137,29 @@ async fn flow(app: Router, email: String, signup: Value, owner: Value, company_i
 
     // A platform admin token signed the same way the server signs one.
     let secret = std::env::var("JWT_SECRET").unwrap();
-    let boss = crate::auth::issue_super_admin_token(&secret, Uuid::new_v4()).ok().unwrap();
+    let db = sqlx::PgPool::connect(&std::env::var("DATABASE_URL").unwrap()).await.unwrap();
+    let boss_email = format!("e2e-boss-{}@testco.test", Uuid::new_v4());
+    let boss_id: Uuid = sqlx::query_scalar("INSERT INTO super_admins (email, password_hash) VALUES ($1, 'x') RETURNING id")
+        .bind(&boss_email)
+        .fetch_one(&db)
+        .await
+        .unwrap();
+    let boss = crate::auth::issue_super_admin_token(&secret, boss_id).ok().unwrap();
+    check("public legal page", call(&app, "GET", "/public/legal/privacy", "", None).await, 200);
+    check("legal edit needs super-admin", call(&app, "GET", "/super/legal/privacy", a, None).await, 403);
+    for path in ["/super/legal/terms", "/super/settings", "/super/stats", "/super/subscriptions", "/super/admins", "/super/audit"] {
+        check(path, call(&app, "GET", path, &boss, None).await, 200);
+    }
+    check("cannot remove self", call(&app, "DELETE", &format!("/super/admins/{boss_id}"), &boss, None).await, 400);
+    let new = json!({"company_name": "E2E Made By Admin", "email": format!("e2e-{}@testco.test", Uuid::new_v4()), "password": "e2e-password-2"});
+    let made = check("admin creates company", call(&app, "POST", "/super/companies", &boss, Some(new.clone())).await, 200);
+    let made_path = format!("/super/companies/{}", made["id"].as_str().unwrap());
+    check("update company", call(&app, "PATCH", &made_path, &boss, Some(json!({"name": "E2E Edited", "status": "active", "plan": "business"}))).await, 200);
+    let reset = json!({"email": new["email"], "password": "e2e-password-3"});
+    check("reset password", call(&app, "POST", &format!("{made_path}/reset-password"), &boss, Some(reset)).await, 200);
+    check("new password works", call(&app, "POST", "/auth/company/login", "", Some(json!({"email": new["email"], "password": "e2e-password-3"}))).await, 200);
+    check("delete company", call(&app, "DELETE", &made_path, &boss, None).await, 200);
+    check("deleted company gone", call(&app, "GET", &made_path, &boss, None).await, 404);
     check("companies list", call(&app, "GET", "/super/companies", &boss, None).await, 200);
     check("company detail", call(&app, "GET", &format!("/super/companies/{company_id}"), &boss, None).await, 200);
     check("suspend", call(&app, "POST", &format!("/super/companies/{company_id}/suspend"), &boss, None).await, 200);
@@ -145,6 +169,9 @@ async fn flow(app: Router, email: String, signup: Value, owner: Value, company_i
 
     check("remove person", call(&app, "DELETE", &format!("/company/employees/{person_id}"), a, None).await, 200);
     check("removed agent refused", call(&app, "POST", "/device/heartbeat", d, None).await, 401);
+    sqlx::query("DELETE FROM audit_log WHERE actor_email = $1").bind(&boss_email).execute(&db).await.unwrap();
+    sqlx::query("DELETE FROM super_admins WHERE id = $1").bind(boss_id).execute(&db).await.unwrap();
+    check("removed admin refused", call(&app, "GET", "/super/stats", &boss, None).await, 401);
 }
 
 async fn first_device(app: &Router, admin: &str) -> String {

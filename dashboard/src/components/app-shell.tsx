@@ -4,10 +4,12 @@ import {
   Ban,
   BarChart3,
   Building2,
+  FileText,
   Images,
   LayoutDashboard,
   LogOut,
   Receipt,
+  ScrollText,
   Settings,
   Users,
 } from "lucide-react"
@@ -43,7 +45,14 @@ const NAV = {
     { to: "/app/billing", label: "Billing", icon: Receipt },
     { to: "/app/settings", label: "Settings", icon: Settings },
   ],
-  super: [{ to: "/admin", label: "Companies", icon: Building2 }],
+  super: [
+    { to: "/admin", label: "Overview", icon: LayoutDashboard },
+    { to: "/admin/companies", label: "Companies", icon: Building2 },
+    { to: "/admin/subscriptions", label: "Subscriptions", icon: Receipt },
+    { to: "/admin/legal", label: "Legal pages", icon: FileText },
+    { to: "/admin/audit", label: "Audit log", icon: ScrollText },
+    { to: "/admin/settings", label: "Settings", icon: Settings },
+  ],
 }
 
 function Navigation({ role }: { role: Role }) {

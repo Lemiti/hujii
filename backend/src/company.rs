@@ -7,7 +7,7 @@ use axum::{
     routing::{delete, get, patch, post},
     Json, Router,
 };
-use chrono::{DateTime, Duration, Utc};
+use chrono::{DateTime, Utc};
 use rand::Rng;
 use serde::{Deserialize, Serialize};
 use sqlx::Row;
@@ -196,17 +196,18 @@ async fn create_enrollment_token(
     }
 
     let code = generate_code();
-    let expires_at = Utc::now() + Duration::minutes(15);
 
-    sqlx::query(
+    // The database sets and checks the expiry, so the server's own clock
+    // being wrong cannot make a fresh code look expired.
+    let expires_at: DateTime<Utc> = sqlx::query_scalar(
         "INSERT INTO enrollment_tokens (company_id, employee_id, token, expires_at)
-         VALUES ($1, $2, $3, $4)",
+         VALUES ($1, $2, $3, NOW() + INTERVAL '15 minutes')
+         RETURNING expires_at",
     )
     .bind(admin.company_id)
     .bind(employee_id)
     .bind(&code)
-    .bind(expires_at)
-    .execute(&state.pool)
+    .fetch_one(&state.pool)
     .await?;
 
     Ok(Json(EnrollmentTokenResponse { code, expires_at }))

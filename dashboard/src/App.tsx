@@ -11,7 +11,9 @@ import { Billing, Reports, Rules, Settings } from "@/pages/manage"
 import { Overview } from "@/pages/overview"
 import { People } from "@/pages/people"
 import { PersonDetail } from "@/pages/person"
-import { Landing, Legal, Pricing } from "@/pages/public"
+import { AuditLog, LegalEditor, PlatformOverview, PlatformSettings, Subscriptions } from "@/pages/admin"
+import { Landing } from "@/pages/landing"
+import { Legal, Pricing } from "@/pages/public"
 import { Companies, CompanyPage } from "@/pages/super"
 
 const queryClient = new QueryClient({
@@ -46,7 +48,12 @@ export default function App() {
               <Route path="settings" element={<Settings />} />
             </Route>
             <Route path="/admin" element={<AppShell role="super" />}>
-              <Route index element={<Companies />} />
+              <Route index element={<PlatformOverview />} />
+              <Route path="companies" element={<Companies />} />
+              <Route path="subscriptions" element={<Subscriptions />} />
+              <Route path="legal" element={<LegalEditor />} />
+              <Route path="audit" element={<AuditLog />} />
+              <Route path="settings" element={<PlatformSettings />} />
               <Route path="companies/:id" element={<CompanyPage />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />

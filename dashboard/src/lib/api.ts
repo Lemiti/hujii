@@ -166,6 +166,27 @@ export type CompanyDetail = {
   screenshot_count_this_month: number
 }
 
+export type LegalDocument = { slug: string; title: string; body: string; version: number; updated_at: string }
+
+export type PlatformStats = {
+  totals: { companies: number; suspended: number; people: number; computers: number; online: number; screenshots_this_month: number }
+  signups: { day: string; companies: number }[]
+  services: { database: boolean; cloudinary: boolean; chapa: boolean; santimpay: boolean }
+}
+export type SubscriptionRow = {
+  id: string
+  company_id: string
+  company_name: string
+  provider: string
+  status: string
+  plan: string
+  current_period_end: string | null
+  created_at: string
+}
+export type OperatorSettings = { operator_name: string; contact_email: string; contact_address: string }
+export type PlatformAdmin = { id: string; email: string; created_at: string; you: boolean }
+export type AuditEntry = { id: number; actor_email: string; action: string; target: string; created_at: string }
+
 /** Flat monthly prices in ETB, matching what the backend charges. */
 export const PLANS = [
   { id: "starter", name: "Starter", etb: 1500, blurb: "For a small team" },

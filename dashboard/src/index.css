@@ -12,6 +12,7 @@
     --color-success: var(--success);
     --color-warning: var(--warning);
     --color-brand: var(--brand);
+    --color-deep: #08323b;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -109,4 +110,72 @@
   html {
     @apply font-sans;
     }
+}
+
+/* ── Public site motion ─────────────────────────────────────────────────── */
+html { scroll-behavior: smooth; }
+
+.reveal { opacity: 0; transition: opacity .7s ease, transform .8s cubic-bezier(.2,.7,.2,1); transition-delay: var(--delay, 0ms); }
+.reveal[data-from="up"] { transform: translateY(40px); }
+.reveal[data-from="left"] { transform: translateX(-50px); }
+.reveal[data-from="right"] { transform: translateX(50px); }
+.reveal[data-from="zoom"] { transform: scale(.86); }
+.reveal[data-seen="true"] { opacity: 1; transform: none; }
+
+.rise { animation: rise .8s cubic-bezier(.2,.7,.2,1) var(--delay, 0ms) both; }
+@keyframes rise { from { opacity: 0; translate: 0 28px; } }
+.swap { animation: rise .5s ease both; }
+
+.lift { transition: translate .25s ease, box-shadow .25s ease; }
+.lift:hover { translate: 0 -6px; box-shadow: 0 18px 40px -20px color-mix(in srgb, var(--primary) 45%, transparent); }
+
+.hero-glow {
+  background:
+    radial-gradient(60% 50% at 20% 0%, color-mix(in srgb, var(--ring) 22%, transparent), transparent 70%),
+    radial-gradient(45% 45% at 85% 15%, color-mix(in srgb, var(--brand) 22%, transparent), transparent 70%);
+}
+.shine {
+  background: linear-gradient(100deg, var(--primary) 30%, var(--ring) 45%, var(--brand) 55%, var(--primary) 70%);
+  background-size: 250% 100%; background-clip: text; color: transparent;
+  animation: shine 7s linear infinite;
+}
+@keyframes shine { to { background-position: -250% 0; } }
+.hero-tilt { transform: rotateX(calc((1 - min(1, var(--p, 0) * 2.2)) * 18deg)); transform-origin: 50% 0; }
+.grow-bar { transform-origin: bottom; animation: grow .9s cubic-bezier(.2,.7,.2,1) var(--delay, 0ms) both; }
+@keyframes grow { from { scale: 1 0; } }
+
+.marquee { animation: marquee 38s linear infinite; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+.orbit { animation: spin var(--time, 30s) linear infinite; }
+.ring-spin { animation: spin 40s linear infinite; }
+/* Must follow the shorthands above, which reset the direction. */
+.backwards { animation-direction: reverse; }
+.wheel { transition: rotate .7s cubic-bezier(.2,.7,.2,1), scale .3s ease, background-color .3s ease; }
+
+.lit { opacity: clamp(.14, calc(var(--p, 0) * (var(--n) + 8) - var(--i)), 1); }
+
+/* Vertical scrolling drives a horizontal track. */
+.sideways { height: 320svh; }
+.sideways-window { position: sticky; top: 0; height: 100svh; }
+.sideways-track { display: flex; width: max-content; transform: translateX(calc(var(--p, 0) * (100vw - 100%))); }
+.sideways-card { width: min(30rem, 82vw); flex: none; }
+.sideways-bar > div { height: 100%; background: var(--primary); transform-origin: left; scale: var(--p, 0) 1; }
+
+.wordmark {
+  font-size: clamp(6rem, 27vw, 19rem);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 55%, transparent), transparent 95%);
+  background-clip: text; color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none !important; transition: none; }
+  .rise, .swap, .grow-bar, .marquee, .orbit, .ring-spin, .shine { animation: none; }
+  .hero-tilt { transform: none; }
+  .wheel { transition: none; }
+  .lit { opacity: 1; }
+  .sideways { height: auto; }
+  .sideways-window { position: static; height: auto; }
+  .sideways-track { width: auto; flex-wrap: wrap; justify-content: center; transform: none; }
+  .sideways-bar { display: none; }
 }

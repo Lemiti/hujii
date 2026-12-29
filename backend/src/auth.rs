@@ -92,8 +92,6 @@ fn decode_claims(secret: &str, token: &str) -> Result<Claims, AppError> {
 
 /// Extractor for an authenticated super-admin. Rejects anything else.
 pub struct SuperAdmin {
-    // Not read by any handler yet; kept for when actions need an audit trail.
-    #[allow(dead_code)]
     pub admin_id: Uuid,
 }
 
@@ -117,6 +115,13 @@ where
         }
         let admin_id = Uuid::parse_str(&claims.sub)
             .map_err(|_| AppError::Unauthorized("Invalid session".to_string()))?;
+        let exists: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM super_admins WHERE id = $1)")
+            .bind(admin_id)
+            .fetch_one(&app_state.pool)
+            .await?;
+        if !exists {
+            return Err(AppError::Unauthorized("Invalid session".to_string()));
+        }
         Ok(SuperAdmin { admin_id })
     }
 }

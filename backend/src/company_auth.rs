@@ -6,6 +6,8 @@ use crate::auth::{self, CompanyAdmin};
 use crate::error::AppError;
 use crate::state::AppState;
 
+const DEFAULT_BLOCKLIST: [&str; 3] = ["tiktok", "netflix", "facebook"];
+
 pub fn router() -> Router<AppState> {
     Router::new().route("/signup", post(signup)).route("/login", post(login))
 }
@@ -49,18 +51,33 @@ async fn signup(
         return Err(AppError::BadRequest("Password must be at least 8 characters.".to_string()));
     }
 
+    let _ = &payload.admin_name; // reserved for a future "admin profile" table
     let email = payload.email.trim().to_lowercase();
+    let (company_id, admin_id) = create_company(&state, &payload.company_name, &email, &payload.password).await?;
+
+    let token = auth::issue_company_admin_token(&state.config.jwt_secret, admin_id, company_id)?;
+    Ok(Json(AuthResponse { token, company_id }))
+}
+
+/// Creates a trial company, its owner account and its starting block rules.
+/// Returns (company id, admin id).
+pub async fn create_company(
+    state: &AppState,
+    name: &str,
+    email: &str,
+    password: &str,
+) -> Result<(Uuid, Uuid), AppError> {
     let mut tx = state.pool.begin().await?;
     let taken: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM company_admins WHERE LOWER(email) = $1)")
-        .bind(&email)
+        .bind(email)
         .fetch_one(&mut *tx)
         .await?;
     if taken {
         return Err(AppError::Conflict("An account with that email already exists.".to_string()));
     }
-    let mut slug = slugify(&payload.company_name);
 
     // Slugs must be unique; fall back to a short random suffix on collision.
+    let mut slug = slugify(name);
     let exists: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM companies WHERE slug = $1)")
         .bind(&slug)
         .fetch_one(&mut *tx)
@@ -72,33 +89,30 @@ async fn signup(
     let company_id: Uuid = sqlx::query_scalar(
         "INSERT INTO companies (name, slug, status) VALUES ($1, $2, 'trial') RETURNING id",
     )
-    .bind(&payload.company_name)
+    .bind(name)
     .bind(&slug)
     .fetch_one(&mut *tx)
     .await?;
 
-    let password_hash = auth::hash_password(&payload.password)?;
     let admin_id: Uuid = sqlx::query_scalar(
         "INSERT INTO company_admins (company_id, email, password_hash, role)
          VALUES ($1, $2, $3, 'owner') RETURNING id",
     )
     .bind(company_id)
-    .bind(&email)
-    .bind(&password_hash)
+    .bind(email)
+    .bind(auth::hash_password(password)?)
     .fetch_one(&mut *tx)
-    .await
-    .map_err(|e| match e {
-        sqlx::Error::Database(ref db_err) if db_err.is_unique_violation() => {
-            AppError::Conflict("An account with that email already exists.".to_string())
-        }
-        other => other.into(),
-    })?;
-    let _ = &payload.admin_name; // reserved for a future "admin profile" table
+    .await?;
+
+    // New companies start with these blocked. The owner can pause or delete them.
+    sqlx::query("INSERT INTO global_blocklist (company_id, pattern) SELECT $1, UNNEST($2::text[])")
+        .bind(company_id)
+        .bind(&DEFAULT_BLOCKLIST[..])
+        .execute(&mut *tx)
+        .await?;
 
     tx.commit().await?;
-
-    let token = auth::issue_company_admin_token(&state.config.jwt_secret, admin_id, company_id)?;
-    Ok(Json(AuthResponse { token, company_id }))
+    Ok((company_id, admin_id))
 }
 
 #[derive(Deserialize)]

@@ -156,7 +156,7 @@ async fn get_company(
 }
 
 async fn suspend_company(
-    _admin: SuperAdmin,
+    admin: SuperAdmin,
     State(state): State<AppState>,
     Path(id): Path<Uuid>,
 ) -> Result<(), AppError> {
@@ -164,11 +164,12 @@ async fn suspend_company(
         .bind(id)
         .execute(&state.pool)
         .await?;
+    crate::platform::audit(&state, &admin, "company.suspend", &id.to_string()).await?;
     Ok(())
 }
 
 async fn reactivate_company(
-    _admin: SuperAdmin,
+    admin: SuperAdmin,
     State(state): State<AppState>,
     Path(id): Path<Uuid>,
 ) -> Result<(), AppError> {
@@ -176,5 +177,6 @@ async fn reactivate_company(
         .bind(id)
         .execute(&state.pool)
         .await?;
+    crate::platform::audit(&state, &admin, "company.reactivate", &id.to_string()).await?;
     Ok(())
 }

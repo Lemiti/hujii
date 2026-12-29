@@ -1,15 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { ColumnDef } from "@tanstack/react-table"
-import { useState } from "react"
+import { Plus } from "lucide-react"
+import { useState, type ReactNode } from "react"
 import { Link, useNavigate, useParams } from "react-router"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Confirm, DataTable, EmptyState, ErrorState, Filter, Loading, PageHeader, Pill, Stat } from "@/components/shared"
 import { api, type CompanyDetail, type CompanySummary } from "@/lib/api"
 import { ago, date } from "@/lib/format"
+import { Field } from "@/pages/admin"
 
 const TONE = { active: "success", trial: "warning", suspended: "danger" } as const
 
@@ -37,7 +41,9 @@ export function Companies() {
 
   return (
     <>
-      <PageHeader title="Companies" />
+      <PageHeader title="Companies">
+        <NewCompany />
+      </PageHeader>
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Stat label="Total companies" value={companies.data.length} />
         <Stat label="Active" value={count("active")} />
@@ -63,9 +69,90 @@ export function Companies() {
   )
 }
 
+/** A dialog holding a form; `submit` receives the field values. */
+function FormDialog({
+  trigger,
+  title,
+  description,
+  action,
+  submit,
+  children,
+}: {
+  trigger: ReactNode
+  title: string
+  description: string
+  action: string
+  submit: (values: Record<string, string>) => Promise<unknown>
+  children: ReactNode
+}) {
+  const queryClient = useQueryClient()
+  const [open, setOpen] = useState(false)
+  const send = useMutation({
+    mutationFn: submit,
+    onSuccess: () => {
+      setOpen(false)
+      toast.success("Saved")
+      for (const key of ["companies", "company", "subscriptions", "platform-stats"]) {
+        queryClient.invalidateQueries({ queryKey: [key] })
+      }
+    },
+    onError: (error) => toast.error(error.message),
+  })
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>{trigger}</DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
+        </DialogHeader>
+        <form
+          className="space-y-3"
+          onSubmit={(event) => {
+            event.preventDefault()
+            send.mutate(Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>)
+          }}
+        >
+          {children}
+          <Button type="submit" className="w-full" disabled={send.isPending}>{action}</Button>
+        </form>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+/** A native select: enough for a handful of fixed choices. */
+function Choice({ label, name, defaultValue, options }: { label: string; name: string; defaultValue: string; options: string[] }) {
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={name}>{label}</Label>
+      <select id={name} name={name} defaultValue={defaultValue} className="h-9 w-full rounded-lg border border-input bg-card px-3 text-sm capitalize">
+        {options.map((option) => <option key={option} value={option}>{option}</option>)}
+      </select>
+    </div>
+  )
+}
+
+function NewCompany() {
+  return (
+    <FormDialog
+      trigger={<Button><Plus /> New company</Button>}
+      title="New company"
+      description="Creates a trial company with its owner account. Give the owner the password privately."
+      action="Create company"
+      submit={(values) => api("/super/companies", "POST", values)}
+    >
+      <Field label="Company name" name="company_name" required />
+      <Field label="Owner email" name="email" type="email" required />
+      <Field label="Temporary password" name="password" type="password" minLength={8} autoComplete="new-password" required />
+    </FormDialog>
+  )
+}
+
 export function CompanyPage() {
   const { id } = useParams()
   const queryClient = useQueryClient()
+  const navigate = useNavigate()
   const detail = useQuery({ queryKey: ["company", id], queryFn: () => api<CompanyDetail>(`/super/companies/${id}`) })
   const change = useMutation({
     mutationFn: (action: "suspend" | "reactivate") => api(`/super/companies/${id}/${action}`, "POST"),
@@ -77,15 +164,34 @@ export function CompanyPage() {
     onError: (error) => toast.error(error.message),
   })
 
+  const remove = useMutation({
+    mutationFn: () => api(`/super/companies/${id}`, "DELETE"),
+    onSuccess: () => {
+      navigate("/admin/companies")
+      queryClient.removeQueries({ queryKey: ["company", id] })
+    },
+  })
+
   if (detail.isError) return <ErrorState error={detail.error} />
   if (!detail.data) return <Loading />
   const { company, admins } = detail.data
 
   return (
     <>
-      <p className="text-sm text-muted-foreground"><Link className="hover:underline" to="/admin">Companies</Link> / {company.name}</p>
+      <p className="text-sm text-muted-foreground"><Link className="hover:underline" to="/admin/companies">Companies</Link> / {company.name}</p>
       <PageHeader title={company.name} description={`${company.slug} · signed up ${date(company.created_at)}`}>
         <Status value={company.status} />
+        <FormDialog
+          trigger={<Button variant="outline">Edit</Button>}
+          title={`Edit ${company.name}`}
+          description="A plan set here is granted by hand for 30 days; no payment is taken."
+          action="Save changes"
+          submit={(values) => api(`/super/companies/${id}`, "PATCH", { name: values.name, status: values.status, plan: values.plan === "keep" ? undefined : values.plan })}
+        >
+          <Field label="Name" name="name" defaultValue={company.name} required />
+          <Choice label="Status" name="status" defaultValue={company.status} options={["trial", "active", "suspended"]} />
+          <Choice label="Plan" name="plan" defaultValue="keep" options={["keep", "none", "starter", "business", "enterprise"]} />
+        </FormDialog>
         {company.status === "suspended" ? (
           <Button onClick={() => change.mutate("reactivate")}>Reactivate</Button>
         ) : (
@@ -107,7 +213,40 @@ export function CompanyPage() {
       <Card>
         <CardContent>
           <h2 className="font-bold">Administrators</h2>
-          <ul className="mt-2 text-sm text-muted-foreground">{admins.map((email) => <li key={email} className="break-all">{email}</li>)}</ul>
+          <ul className="mt-2 divide-y text-sm">
+            {admins.map((email) => (
+              <li key={email} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <span className="min-w-0 break-all text-muted-foreground">{email}</span>
+                <FormDialog
+                  trigger={<Button size="sm" variant="outline">Reset password</Button>}
+                  title="Reset password"
+                  description={`Set a new password for ${email} and give it to them privately.`}
+                  action="Reset password"
+                  submit={(values) => api(`/super/companies/${id}/reset-password`, "POST", { email, password: values.password })}
+                >
+                  <Field label="New password" name="password" type="password" minLength={8} autoComplete="new-password" required />
+                </FormDialog>
+              </li>
+            ))}
+          </ul>
+        </CardContent>
+      </Card>
+      <Card className="ring-destructive/40">
+        <CardContent className="space-y-3">
+          <h2 className="font-bold text-destructive">Delete this company</h2>
+          <p className="text-sm text-muted-foreground">Erases its accounts, people, computers, activity and screenshots. This cannot be undone.</p>
+          <FormDialog
+            trigger={<Button variant="destructive">Delete company</Button>}
+            title={`Delete ${company.name}?`}
+            description={`Type the company name to confirm. Everything belonging to it is erased permanently.`}
+            action="Delete permanently"
+            submit={async (values) => {
+              if (values.confirm !== company.name) throw new Error("The name does not match.")
+              await remove.mutateAsync()
+            }}
+          >
+            <Field label={`Type "${company.name}"`} name="confirm" autoComplete="off" required />
+          </FormDialog>
         </CardContent>
       </Card>
     </>
