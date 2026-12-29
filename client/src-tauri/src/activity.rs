@@ -5,8 +5,11 @@
 
 use once_cell::sync::Lazy;
 use rdev::{listen, EventType};
-use std::sync::atomic::{AtomicI64, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
+
+/// Set while the agent presses keys itself.
+pub static IGNORE_INPUT: AtomicBool = AtomicBool::new(false);
 
 static KEYSTROKE_COUNT: AtomicU64 = AtomicU64::new(0);
 static CLICK_COUNT: AtomicU64 = AtomicU64::new(0);
@@ -21,6 +24,9 @@ fn now_epoch_ms() -> i64 {
 pub fn start_listener() {
     std::thread::spawn(|| {
         let callback = |event: rdev::Event| {
+            if IGNORE_INPUT.load(Ordering::SeqCst) {
+                return;
+            }
             LAST_EVENT_EPOCH_MS.store(now_epoch_ms(), Ordering::Relaxed);
             match event.event_type {
                 EventType::KeyPress(_) => {
