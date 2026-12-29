@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react"
 import { Link, useNavigate, useParams } from "react-router"
 import { toast } from "sonner"
 
+import { Locked, upgrade, usePlan } from "@/components/plans"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -65,9 +66,11 @@ function Ring({ value, size }: { value: number; size: number }) {
 }
 
 function Productivity({ employeeId, day }: { employeeId: string; day: string }) {
+  const plan = usePlan()
+  const span = plan.data?.long_reports === false ? 2 : 7
   const fetchReport = (days: number) => api<Report>(`/company/reports${query({ ...dayRange(day, days), employee_id: employeeId, tz_offset: tzOffset() })}`)
   const today = useQuery({ queryKey: ["reports", employeeId, day, 1], queryFn: () => fetchReport(1), refetchInterval: 15_000 })
-  const week = useQuery({ queryKey: ["reports", employeeId, day, 7], queryFn: () => fetchReport(7), refetchInterval: 60_000 })
+  const week = useQuery({ queryKey: ["reports", employeeId, day, span], queryFn: () => fetchReport(span), refetchInterval: 60_000 })
 
   if (today.isError) return <ErrorState error={today.error} />
   if (!today.data || !week.data) return <Loading />
@@ -96,7 +99,7 @@ function Productivity({ employeeId, day }: { employeeId: string; day: string }) 
         </Card>
       </div>
       <Card>
-        <CardHeader><CardTitle>Past 7 days</CardTitle></CardHeader>
+        <CardHeader><CardTitle>Past {span} days</CardTitle></CardHeader>
         <CardContent>
           {week.data.days.length ? (
             <div className="flex gap-3 overflow-x-auto">
@@ -125,6 +128,7 @@ export function PersonDetail() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const people = usePeople()
+  const plan = usePlan()
   const [day, setDay] = useState(dayKey())
   const [renaming, setRenaming] = useState(false)
   const [enrolling, setEnrolling] = useState(false)
@@ -165,8 +169,14 @@ export function PersonDetail() {
           </div>
           <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap">
             {person.device_id && (
-              <Button onClick={() => action.mutate({ path: `/company/devices/${person.device_id}/capture-now`, method: "POST", done: "Screenshot requested. It arrives in a few seconds." })}>
-                <Camera /> Capture now
+              <Button
+                onClick={() =>
+                  plan.data?.on_demand === false
+                    ? upgrade("Taking a screenshot on demand is part of the paid plans.")
+                    : action.mutate({ path: `/company/devices/${person.device_id}/capture-now`, method: "POST", done: "Screenshot requested. It arrives in a few seconds." })
+                }
+              >
+                <Camera /> Capture now {plan.data?.on_demand === false && <Locked />}
               </Button>
             )}
             <Button variant="outline" onClick={() => setEnrolling(true)}>Get code</Button>

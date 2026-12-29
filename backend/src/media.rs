@@ -39,6 +39,17 @@ pub async fn remove_company_files(company_id: Uuid) {
     let _ = tokio::fs::remove_dir_all(root().join(company_id.to_string())).await;
 }
 
+/// Permanently removes a stored screenshot. False means "try again later".
+pub async fn delete_image(config: &crate::config::Config, public_id: &str) -> bool {
+    if let Some(relative) = public_id.strip_prefix(LOCAL_PREFIX) {
+        return match tokio::fs::remove_file(root().join(relative)).await {
+            Ok(()) => true,
+            Err(error) => error.kind() == std::io::ErrorKind::NotFound,
+        };
+    }
+    crate::cloudinary::destroy(config, public_id).await
+}
+
 fn root() -> PathBuf {
     PathBuf::from(std::env::var("UPLOAD_DIR").unwrap_or_else(|_| "uploads".to_string()))
 }

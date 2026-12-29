@@ -307,6 +307,7 @@ async fn reports(
     State(state): State<AppState>,
     Query(query): Query<ReportQuery>,
 ) -> Result<Json<Report>, AppError> {
+    crate::plans::history_from(&state.pool, admin.company_id, Some(query.from)).await?;
     let days = sqlx::query_as::<_, DayTotal>(
         "SELECT ((a.sampled_at AT TIME ZONE 'UTC') + make_interval(mins => $5))::date AS day,
                 COALESCE(SUM(a.active_seconds), 0) AS active_seconds,

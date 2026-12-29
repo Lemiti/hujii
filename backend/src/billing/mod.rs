@@ -12,6 +12,7 @@ use uuid::Uuid;
 
 use crate::auth::CompanyAdmin;
 use crate::error::AppError;
+use crate::plans::{self, Plan};
 use crate::state::AppState;
 
 pub fn company_router() -> Router<AppState> {
@@ -35,7 +36,8 @@ pub trait PaymentProvider {
         &self,
         company_id: Uuid,
         company_name: &str,
-        plan: &str,
+        plan: &Plan,
+        tx_ref: &str,
     ) -> Result<String, AppError>; // returns a checkout URL
 
     // Not called yet; kept for logging once more than one provider is live.
@@ -86,52 +88,69 @@ async fn init_checkout(
         .fetch_one(&state.pool)
         .await?;
 
+    let plan = plans::by_id(&payload.plan)
+        .filter(|plan| plan.price_etb > 0)
+        .ok_or_else(|| AppError::BadRequest("Unknown plan.".to_string()))?;
+    let tx_ref = format!("hujii-{}-{}", admin.company_id.simple(), &Uuid::new_v4().simple().to_string()[..12]);
+
     let checkout_url = match payload.provider.as_str() {
         "chapa" => {
             let provider = chapa::Chapa::new(&state.config)?;
-            provider.init_checkout(admin.company_id, &company_name, &payload.plan).await?
+            provider.init_checkout(admin.company_id, &company_name, plan, &tx_ref).await?
         }
         "santimpay" => {
             let provider = santimpay::SantimPay::new(&state.config)?;
-            provider.init_checkout(admin.company_id, &company_name, &payload.plan).await?
+            provider.init_checkout(admin.company_id, &company_name, plan, &tx_ref).await?
         }
         other => return Err(AppError::BadRequest(format!("Unknown payment provider: {other}"))),
     };
 
     sqlx::query(
-        "INSERT INTO subscriptions (company_id, provider, status, plan)
-         VALUES ($1, $2, 'pending', $3)",
+        "INSERT INTO subscriptions (company_id, provider, status, plan, provider_ref)
+         VALUES ($1, $2, 'pending', $3, $4)",
     )
     .bind(admin.company_id)
     .bind(&payload.provider)
-    .bind(&payload.plan)
+    .bind(plan.id)
+    .bind(&tx_ref)
     .execute(&state.pool)
     .await?;
 
     Ok(Json(CheckoutResponse { checkout_url }))
 }
 
-/// Shared by both providers' webhook handlers to flip a company's
-/// subscription to active once payment is confirmed.
-pub(crate) async fn mark_active(
+/// The plan waiting to be paid for by this transaction, if there is one.
+pub(crate) async fn pending_plan(
     state: &AppState,
-    company_ref: &str,
     provider: &str,
-) -> Result<(), AppError> {
-    sqlx::query(
-        "UPDATE subscriptions SET status = 'active', provider_ref = $1, current_period_end = NOW() + INTERVAL '30 days'
-         WHERE company_id = (SELECT id FROM companies WHERE id::text = $1 OR slug = $1 LIMIT 1)
-           AND provider = $2 AND status = 'pending'",
+    tx_ref: &str,
+) -> Result<Option<&'static Plan>, AppError> {
+    let plan: Option<String> = sqlx::query_scalar(
+        "SELECT plan FROM subscriptions WHERE provider = $1 AND provider_ref = $2 AND status = 'pending'",
     )
-    .bind(company_ref)
     .bind(provider)
-    .execute(&state.pool)
+    .bind(tx_ref)
+    .fetch_optional(&state.pool)
     .await?;
-    sqlx::query(
-        "UPDATE companies SET status = 'active' WHERE id::text = $1 OR slug = $1",
+    Ok(plan.as_deref().and_then(plans::by_id))
+}
+
+/// Activates a payment the provider has confirmed. A suspension stays in place.
+pub(crate) async fn mark_active(state: &AppState, provider: &str, tx_ref: &str) -> Result<(), AppError> {
+    let company_id: Option<Uuid> = sqlx::query_scalar(
+        "UPDATE subscriptions SET status = 'active', current_period_end = NOW() + INTERVAL '30 days'
+         WHERE provider = $1 AND provider_ref = $2 AND status = 'pending'
+         RETURNING company_id",
     )
-    .bind(company_ref)
-    .execute(&state.pool)
+    .bind(provider)
+    .bind(tx_ref)
+    .fetch_optional(&state.pool)
     .await?;
+    if let Some(id) = company_id {
+        sqlx::query("UPDATE companies SET status = 'active' WHERE id = $1 AND status <> 'suspended'")
+            .bind(id)
+            .execute(&state.pool)
+            .await?;
+    }
     Ok(())
 }

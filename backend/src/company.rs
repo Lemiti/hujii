@@ -195,6 +195,7 @@ async fn create_enrollment_token(
         return Err(AppError::NotFound("Employee not found".to_string()));
     }
 
+    crate::plans::check_computer_limit(&state.pool, admin.company_id, employee_id).await?;
     let code = generate_code();
 
     // The database sets and checks the expiry, so the server's own clock
@@ -311,6 +312,8 @@ async fn add_blocklist_entry(
             "Pattern must be at least 3 characters to avoid matching unrelated apps.".to_string(),
         ));
     }
+    let plan = crate::plans::for_company(&state.pool, admin.company_id).await?;
+    crate::plans::require(plan.custom_rules, "Adding your own block rules")?;
     let row = sqlx::query_as::<_, BlocklistEntry>(
         "INSERT INTO global_blocklist (company_id, pattern) VALUES ($1, $2)
          ON CONFLICT (company_id, pattern) DO UPDATE SET is_active = true
@@ -328,6 +331,8 @@ async fn delete_blocklist_entry(
     State(state): State<AppState>,
     Path(id): Path<Uuid>,
 ) -> Result<(), AppError> {
+    let plan = crate::plans::for_company(&state.pool, admin.company_id).await?;
+    crate::plans::require(plan.custom_rules, "Removing block rules (you can still pause them)")?;
     let result = sqlx::query("DELETE FROM global_blocklist WHERE id = $1 AND company_id = $2")
         .bind(id)
         .bind(admin.company_id)
@@ -356,6 +361,7 @@ async fn list_telemetry(
     State(state): State<AppState>,
     Query(query): Query<FeedQuery>,
 ) -> Result<Json<Vec<TelemetryRow>>, AppError> {
+    let from = crate::plans::history_from(&state.pool, admin.company_id, query.from).await?;
     let rows = sqlx::query_as::<_, TelemetryRow>(
         "SELECT t.id, t.device_id, e.name AS employee_name, t.window_title, t.executable_name, t.recorded_at
          FROM telemetry_logs t
@@ -371,7 +377,7 @@ async fn list_telemetry(
     )
     .bind(admin.company_id)
     .bind(query.employee_id)
-    .bind(query.from)
+    .bind(from)
     .bind(query.to)
     .bind(query.q.filter(|q| !q.trim().is_empty()))
     .fetch_all(&state.pool)
@@ -398,6 +404,7 @@ async fn list_screenshots(
     State(state): State<AppState>,
     Query(query): Query<FeedQuery>,
 ) -> Result<Json<Vec<ScreenshotRow>>, AppError> {
+    let kept = crate::plans::for_retention(&state.pool, admin.company_id).await?;
     let rows = sqlx::query_as::<_, ScreenshotRow>(
         "SELECT s.id, s.device_id, e.name AS employee_name, d.hostname, s.url, s.trigger, s.taken_at
          FROM screenshots s
@@ -408,6 +415,7 @@ async fn list_screenshots(
            AND ($3::timestamptz IS NULL OR s.taken_at >= $3)
            AND ($4::timestamptz IS NULL OR s.taken_at < $4)
            AND ($5::text IS NULL OR s.trigger = $5)
+           AND s.uploaded_at > NOW() - make_interval(hours => CASE WHEN s.trigger = 'blocklist' THEN $6 ELSE $7 END)
          ORDER BY s.taken_at DESC
          LIMIT 120",
     )
@@ -416,6 +424,8 @@ async fn list_screenshots(
     .bind(query.from)
     .bind(query.to)
     .bind(query.trigger)
+    .bind(kept.blocked_retention_hours)
+    .bind(kept.retention_hours)
     .fetch_all(&state.pool)
     .await?;
     Ok(Json(rows))
@@ -436,6 +446,8 @@ async fn request_screenshot(
     if !owns {
         return Err(AppError::NotFound("Device not found".to_string()));
     }
+    let plan = crate::plans::for_company(&state.pool, admin.company_id).await?;
+    crate::plans::require(plan.on_demand, "Taking a screenshot on demand")?;
     sqlx::query("INSERT INTO commands (device_id, type) VALUES ($1, 'take_screenshot')")
         .bind(device_id)
         .execute(&state.pool)

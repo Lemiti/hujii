@@ -117,6 +117,9 @@ async fn enroll(
     .ok_or_else(|| AppError::BadRequest("That code has expired or was already used.".to_string()))?;
     let (company_id, employee_id) = row;
 
+    // Checked again here: several codes may have been issued before the plan filled up.
+    crate::plans::check_computer_limit(&state.pool, company_id, employee_id).await?;
+
     let device_token = generate_token();
     let token_hash = hash_token(&device_token);
 

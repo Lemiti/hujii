@@ -74,6 +74,17 @@ async fn flow(app: Router, email: String, signup: Value, owner: Value, company_i
     check("code works once", call(&app, "POST", "/device/enroll", "", Some(enroll)).await, 400);
 
     check("heartbeat", call(&app, "POST", "/device/heartbeat", d, None).await, 200);
+    let plan = check("new company is free", call(&app, "GET", "/company/plan", a, None).await, 200);
+    assert_eq!((plan["id"].as_str(), plan["computers"].as_i64()), (Some("free"), Some(1)), "{plan}");
+    check("free cannot add rules", call(&app, "POST", "/company/blocklist", a, Some(json!({"pattern": "Steam"}))).await, 402);
+    let old = (Utc::now() - Duration::days(10)).format("%Y-%m-%dT%H:%M:%SZ");
+    check("free has no old history", call(&app, "GET", &format!("/company/telemetry?from={old}"), a, None).await, 402);
+    {
+        let db = sqlx::PgPool::connect(&std::env::var("DATABASE_URL").unwrap()).await.unwrap();
+        sqlx::query("INSERT INTO subscriptions (company_id, provider, status, plan) VALUES ($1, 'manual', 'active', 'starter')")
+            .bind(company_id).execute(&db).await.unwrap();
+    }
+    check("forged payment ignored", call(&app, "POST", "/webhooks/chapa", "", Some(json!({"status": "success", "tx_ref": "made-up"}))).await, 200);
     check("add rule", call(&app, "POST", "/company/blocklist", a, Some(json!({"pattern": "Steam"}))).await, 200);
     let rules = check("agent gets rules", call(&app, "GET", "/device/blocklist", d, None).await, 200);
     let mut rules: Vec<&str> = rules.as_array().unwrap().iter().filter_map(Value::as_str).collect();
@@ -145,6 +156,9 @@ async fn flow(app: Router, email: String, signup: Value, owner: Value, company_i
         .await
         .unwrap();
     let boss = crate::auth::issue_super_admin_token(&secret, boss_id).ok().unwrap();
+    check("count a visit", call(&app, "POST", "/public/hit", "", Some(json!({"page": "/not-a-page"}))).await, 200);
+    check("insights", call(&app, "GET", "/super/insights?days=7", &boss, None).await, 200);
+    check("visits", call(&app, "GET", "/super/visits", &boss, None).await, 200);
     check("public legal page", call(&app, "GET", "/public/legal/privacy", "", None).await, 200);
     check("legal edit needs super-admin", call(&app, "GET", "/super/legal/privacy", a, None).await, 403);
     for path in ["/super/legal/terms", "/super/settings", "/super/stats", "/super/subscriptions", "/super/admins", "/super/audit"] {

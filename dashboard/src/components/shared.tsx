@@ -28,6 +28,8 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { upgrade } from "@/components/plans"
+import { ApiError } from "@/lib/api"
 import { cn } from "@/lib/utils"
 
 export function Logo({ className }: { className?: string }) {
@@ -116,6 +118,15 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
 }
 
 export function ErrorState({ error, retry }: { error: Error; retry?: () => void }) {
+  // A plan limit is not a fault: offer the plans instead of an error.
+  if (error instanceof ApiError && error.status === 402) {
+    return (
+      <EmptyState title="Available on paid plans">
+        <p>{error.message}</p>
+        <Button className="mt-4" onClick={() => upgrade(error.message)}>See plans</Button>
+      </EmptyState>
+    )
+  }
   return (
     <Alert variant="destructive">
       <AlertTitle>Something went wrong</AlertTitle>

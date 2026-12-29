@@ -170,6 +170,10 @@ const GROUPS = [
         fields: [['version', 'string, higher than the latest'], ['url', 'https link to the installer'], ['signature', 'contents of the .sig file'], ['notes', 'string, optional']], request: { version: '0.2.1', url: 'https://example.com/Hujii-setup.exe', signature: 'dW50cnVzdGVkIGNvbW1lbnQ6...', notes: 'Bug fixes' }, responses: ['200 no body', '400 invalid field', '409 version not higher'] },
       { method: 'DELETE', path: '/api/v1/super/releases/:id', auth: 'super', summary: 'Stop offering a version. Installed copies keep it.', responses: ['200 no body'] },
       { method: 'GET', path: '/api/v1/agent/update', auth: 'none', summary: 'The latest version, in the form the Tauri updater expects.', responses: ['200 { version, url, signature, notes, pub_date }', '204 nothing published'] },
+      { method: 'GET', path: '/api/v1/company/plan', auth: 'company', summary: 'The company\'s plan, its limits and computers used. Actions outside the plan answer 402.', responses: ['200 { id, name, max_computers, retention_hours, computers, ... }'] },
+      { method: 'GET', path: '/api/v1/super/insights', auth: 'super', summary: 'Platform figures against the period before. ?days=7, 30, 90 or 365.', responses: ['200 { days, kpis, series, breakdowns }'] },
+      { method: 'GET', path: '/api/v1/super/visits', auth: 'super', summary: 'Public page visit counts, same shape as insights.', responses: ['200 { days, kpis, series, breakdowns }'] },
+      { method: 'POST', path: '/api/v1/public/hit', auth: 'none', summary: 'Count one visit to a public page. No cookie or identifier is stored.', fields: [['page', 'string']], request: { page: '/pricing' }, responses: ['200 no body'] },
       { method: 'GET', path: '/api/v1/public/legal/:slug', auth: 'none', summary: 'A published legal page with operator details filled in.', responses: ['200 { slug, title, body, version, updated_at }', '404 not found'] },
     ] },
   {

@@ -5,12 +5,15 @@ import { useState, type FormEvent } from "react"
 import { useNavigate } from "react-router"
 import { toast } from "sonner"
 
+import { ExportMenu } from "@/components/export-menu"
+import { upgrade, usePlan } from "@/components/plans"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { DataTable, EmptyState, ErrorState, Filter, Loading, PageHeader, Pill } from "@/components/shared"
 import { api, type Person } from "@/lib/api"
+import type { ExportReport } from "@/lib/export"
 import { ago, isOnline, time } from "@/lib/format"
 
 export function usePeople() {
@@ -111,7 +114,27 @@ function EnrollSteps({ target }: { target: Target | null }) {
   )
 }
 
+const peopleReport = (rows: Person[]): ExportReport => ({
+  title: "People and computers",
+  subtitle: "Everyone in the company",
+  file: "people",
+  summary: [["People", String(rows.length)], ["Computers", String(rows.filter((row) => row.device_id).length)]],
+  sheets: [{
+    name: "People",
+    columns: [
+      { key: "name", header: "Person", width: 28 },
+      { key: "email", header: "Email", width: 30 },
+      { key: "computer", header: "Computer", width: 22 },
+      { key: "os", header: "System" },
+      { key: "status", header: "Status" },
+      { key: "seen", header: "Last seen", kind: "datetime" },
+    ],
+    rows: rows.map((row) => ({ name: row.name, email: row.email, computer: row.hostname, os: row.os, status: !row.device_id ? "Not enrolled" : !isOnline(row.last_seen) ? "Offline" : row.idle ? "Idle" : "Online", seen: row.last_seen ? new Date(row.last_seen) : null })),
+  }],
+})
+
 export function People() {
+  const plan = usePlan()
   const people = usePeople()
   const navigate = useNavigate()
   const [search, setSearch] = useState("")
@@ -156,6 +179,7 @@ export function People() {
   return (
     <>
       <PageHeader title="People" description="Everyone in your company and the computer they use.">
+        <ExportMenu report={() => peopleReport(people.data ?? [])} disabled={!people.data?.length} locked={plan.data?.exports === false} />
         <Button onClick={() => setDialog({ target: null })}>
           <UserPlus /> Add person
         </Button>
@@ -180,6 +204,14 @@ export function People() {
           onRowClick={(person) => navigate(`/app/people/${person.id}`)}
           empty={<EmptyState title="No one to show">Add a person to start enrolling computers.</EmptyState>}
         />
+      )}
+      {plan.data?.max_computers != null && (
+        <p className="text-sm text-muted-foreground">
+          {plan.data.computers} of {plan.data.max_computers} computers enrolled on the {plan.data.name} plan.{" "}
+          {plan.data.computers >= plan.data.max_computers && (
+            <button type="button" className="font-semibold text-primary underline" onClick={() => upgrade("Add more computers with a bigger plan.")}>Upgrade to add more</button>
+          )}
+        </p>
       )}
       <EnrollDialog open={!!dialog} target={dialog?.target ?? null} onClose={() => setDialog(null)} />
     </>

@@ -46,6 +46,10 @@ async function request(path: string, init: RequestInit = {}) {
       setSession(null)
       window.location.assign("/signin")
     }
+    // Something the person tried to do needs a paid plan.
+    if (response.status === 402 && (init.method ?? "GET") !== "GET") {
+      window.dispatchEvent(new CustomEvent(UPGRADE_EVENT, { detail: body?.message }))
+    }
     throw new ApiError(body?.message ?? `Request failed (${response.status})`, response.status)
   }
   return response
@@ -187,9 +191,27 @@ export type OperatorSettings = { operator_name: string; contact_email: string; c
 export type PlatformAdmin = { id: string; email: string; created_at: string; you: boolean }
 export type AuditEntry = { id: number; actor_email: string; action: string; target: string; created_at: string }
 
-/** Flat monthly prices in ETB, matching what the backend charges. */
-export const PLANS = [
-  { id: "starter", name: "Starter", etb: 1500, blurb: "For a small team" },
-  { id: "business", name: "Business", etb: 4500, blurb: "For a growing company" },
-  { id: "enterprise", name: "Enterprise", etb: 12000, blurb: "For large organisations" },
-]
+export type CompanyPlan = {
+  id: "free" | "starter" | "business" | "enterprise"
+  name: string
+  price_etb: number
+  max_computers: number | null
+  retention_hours: number
+  blocked_retention_hours: number
+  on_demand: boolean
+  exports: boolean
+  long_reports: boolean
+  custom_rules: boolean
+  computers: number
+  renews_at: string | null
+}
+
+export type InsightReport = {
+  days: number
+  kpis: { label: string; value: number; previous: number | null }[]
+  series: { label: string; points: { day: string; value: number }[] }[]
+  breakdowns: { title: string; rows: { label: string; value: number }[] }[]
+}
+
+/** Fired when an action needs a paid plan; the upgrade modal listens. */
+export const UPGRADE_EVENT = "hujii:upgrade"

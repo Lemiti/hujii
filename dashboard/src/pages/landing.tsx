@@ -51,7 +51,7 @@ function Hero() {
         </p>
         <div className="rise mt-8 flex flex-col justify-center gap-3 sm:flex-row" style={vars({ "--delay": "240ms" })}>
           <Button asChild size="lg">
-            <Link to="/signup">Start free trial</Link>
+            <Link to="/signup">Start free</Link>
           </Button>
           <Button asChild size="lg" variant="outline">
             <a href="#how">See how it works</a>
@@ -172,7 +172,7 @@ function Purpose() {
 // ── How it works: scrolls sideways ──────────────────────────────────────────
 
 const STEPS = [
-  { icon: UserPlus, title: "Create your company", text: "Sign up, start your trial and add the people whose company computers you manage." },
+  { icon: UserPlus, title: "Create your company", text: "Sign up free and add the people whose company computers you manage." },
   { icon: KeyRound, title: "Get a one-time code", text: "Each computer is linked with its own code, valid for 15 minutes." },
   { icon: Download, title: "Install the agent", text: "Run the installer on Windows, enter the code, and the person reads exactly what is collected before agreeing." },
   { icon: BarChart3, title: "See the day clearly", text: "Activity, screenshots and reports arrive in your console. Pause rules or remove a computer whenever you like." },
@@ -356,7 +356,7 @@ function Closing() {
           <p className="relative mx-auto mt-4 max-w-xl opacity-85">Set up your company, link your first computer and see the first records within a minute.</p>
           <div className="relative mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Button asChild size="lg" variant="secondary">
-              <Link to="/signup">Start free trial</Link>
+              <Link to="/signup">Start free</Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="border-current bg-transparent">
               <Link to="/pricing">See pricing</Link>

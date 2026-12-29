@@ -13,11 +13,13 @@ import { Input } from "@/components/ui/input"
 import { Confirm, DataTable, EmptyState, ErrorState, Filter, Loading, PageHeader, Pill, Stat } from "@/components/shared"
 import { api, type CompanyDetail, type CompanySummary } from "@/lib/api"
 import { ago, date } from "@/lib/format"
+import { ExportMenu } from "@/components/export-menu"
+import type { ExportReport } from "@/lib/export"
 import { Field } from "@/pages/admin"
 
 const TONE = { active: "success", trial: "warning", suspended: "danger" } as const
 
-const Status = ({ value }: { value: string }) => <Pill tone={TONE[value as keyof typeof TONE] ?? "muted"}>{value}</Pill>
+const Status = ({ value }: { value: string }) => <Pill tone={TONE[value as keyof typeof TONE] ?? "muted"}>{value === "trial" ? "free" : value}</Pill>
 
 const columns: ColumnDef<CompanySummary, any>[] = [
   { accessorKey: "name", header: "Company", cell: ({ row }) => <span className="font-medium">{row.original.name}</span> },
@@ -28,6 +30,26 @@ const columns: ColumnDef<CompanySummary, any>[] = [
   { accessorKey: "created_at", header: "Signed up", cell: ({ row }) => date(row.original.created_at) },
   { accessorFn: (row) => row.last_activity ?? "", id: "activity", header: "Last activity", cell: ({ row }) => ago(row.original.last_activity) },
 ]
+
+const companyReport = (rows: CompanySummary[]): ExportReport => ({
+  title: "Companies",
+  subtitle: "Every company on the platform",
+  file: "companies",
+  summary: [["Companies", String(rows.length)], ["Computers", String(rows.reduce((n, row) => n + row.device_count, 0))]],
+  sheets: [{
+    name: "Companies",
+    columns: [
+      { key: "name", header: "Company", width: 28 },
+      { key: "status", header: "Status" },
+      { key: "plan", header: "Plan" },
+      { key: "people", header: "People", kind: "number", total: true },
+      { key: "computers", header: "Computers", kind: "number", total: true },
+      { key: "signed", header: "Signed up", kind: "date" },
+      { key: "last", header: "Last activity", kind: "datetime" },
+    ],
+    rows: rows.map((row) => ({ name: row.name, status: row.status === "trial" ? "free" : row.status, plan: row.plan ?? "free", people: row.employee_count, computers: row.device_count, signed: new Date(row.created_at), last: row.last_activity ? new Date(row.last_activity) : null })),
+  }],
+})
 
 export function Companies() {
   const navigate = useNavigate()
@@ -42,12 +64,13 @@ export function Companies() {
   return (
     <>
       <PageHeader title="Companies">
+        <ExportMenu report={() => companyReport(companies.data)} />
         <NewCompany />
       </PageHeader>
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Stat label="Total companies" value={companies.data.length} />
         <Stat label="Active" value={count("active")} />
-        <Stat label="On trial" value={count("trial")} />
+        <Stat label="Free" value={count("trial")} />
         <Stat label="Suspended" value={count("suspended")} />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -55,7 +78,7 @@ export function Companies() {
         <Filter
           value={status}
           onChange={setStatus}
-          options={[{ value: "all", label: "All" }, { value: "trial", label: "Trial" }, { value: "active", label: "Active" }, { value: "suspended", label: "Suspended" }]}
+          options={[{ value: "all", label: "All" }, { value: "trial", label: "Free" }, { value: "active", label: "Active" }, { value: "suspended", label: "Suspended" }]}
         />
       </div>
       <DataTable

@@ -9,7 +9,6 @@ use axum::{
 };
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use sha1::{Digest, Sha1};
 use uuid::Uuid;
 
 use crate::auth::{self, SuperAdmin};
@@ -182,28 +181,9 @@ async fn delete_company(
 }
 
 async fn delete_cloud_images(state: AppState, public_ids: Vec<String>) {
-    let config = &state.config;
-    if config.cloudinary_cloud_name.is_empty() {
-        return;
-    }
-    let url = format!("https://api.cloudinary.com/v1_1/{}/image/destroy", config.cloudinary_cloud_name);
-    let client = reqwest::Client::new();
     for public_id in public_ids {
-        let timestamp = Utc::now().timestamp().to_string();
-        let to_sign = format!("public_id={public_id}&timestamp={timestamp}{}", config.cloudinary_api_secret);
-        let signature = hex::encode(Sha1::digest(to_sign.as_bytes()));
-        let sent = client
-            .post(&url)
-            .form(&[
-                ("public_id", public_id.as_str()),
-                ("timestamp", timestamp.as_str()),
-                ("api_key", config.cloudinary_api_key.as_str()),
-                ("signature", signature.as_str()),
-            ])
-            .send()
-            .await;
-        if !sent.is_ok_and(|response| response.status().is_success()) {
-            tracing::warn!("could not delete screenshot {public_id} from Cloudinary");
+        if !crate::media::delete_image(&state.config, &public_id).await {
+            tracing::warn!("could not delete screenshot {public_id}");
         }
     }
 }

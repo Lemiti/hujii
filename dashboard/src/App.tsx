@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip"
 import { ApiError } from "@/lib/api"
 import { Activity, Screenshots } from "@/pages/activity"
 import { SignIn, SignUp } from "@/pages/auth"
+import { Insights, Visits } from "@/pages/insights"
 import { Billing, Reports, Rules, Settings } from "@/pages/manage"
 import { Overview } from "@/pages/overview"
 import { People } from "@/pages/people"
@@ -50,6 +51,8 @@ export default function App() {
             </Route>
             <Route path="/admin" element={<AppShell role="super" />}>
               <Route index element={<PlatformOverview />} />
+              <Route path="insights" element={<Insights />} />
+              <Route path="visits" element={<Visits />} />
               <Route path="companies" element={<Companies />} />
               <Route path="subscriptions" element={<Subscriptions />} />
               <Route path="legal" element={<LegalEditor />} />

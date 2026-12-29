@@ -6,9 +6,10 @@ use serde::Deserialize;
 use serde_json::json;
 use uuid::Uuid;
 
-use super::{mark_active, PaymentProvider};
+use super::{mark_active, pending_plan, PaymentProvider};
 use crate::config::Config;
 use crate::error::AppError;
+use crate::plans::Plan;
 use crate::state::AppState;
 
 pub struct Chapa {
@@ -30,15 +31,15 @@ impl PaymentProvider for Chapa {
         &self,
         company_id: Uuid,
         company_name: &str,
-        plan: &str,
+        plan: &Plan,
+        tx_ref: &str,
     ) -> Result<String, AppError> {
-        let tx_ref = format!("hujii-{company_id}-{}", Uuid::new_v4());
         let client = reqwest::Client::new();
         let resp = client
             .post("https://api.chapa.co/v1/transaction/initialize")
             .bearer_auth(&self.secret_key)
             .json(&json!({
-                "amount": plan_amount_etb(plan),
+                "amount": plan.price_etb,
                 "currency": "ETB",
                 "tx_ref": tx_ref,
                 "customization": { "title": "Hujii plan", "description": company_name },
@@ -64,15 +65,6 @@ impl PaymentProvider for Chapa {
     }
 }
 
-fn plan_amount_etb(plan: &str) -> u32 {
-    match plan {
-        "starter" => 1500,
-        "business" => 4500,
-        "enterprise" => 12000,
-        _ => 1500,
-    }
-}
-
 #[derive(Deserialize)]
 struct ChapaInitResponse {
     message: String,
@@ -86,26 +78,36 @@ struct ChapaInitData {
 
 #[derive(Deserialize)]
 pub struct ChapaWebhookPayload {
-    pub status: String,
-    pub meta: Option<ChapaWebhookMeta>,
+    pub tx_ref: String,
 }
 
-#[derive(Deserialize)]
-pub struct ChapaWebhookMeta {
-    pub company_id: String,
-}
-
-/// Chapa posts a webhook on each transaction status change. Signature
-/// verification (`x-chapa-signature`) should be added before this goes to
-/// production; left as a TODO since it needs the live secret to test against.
+/// The webhook only names a transaction. Whether it was really paid, and how
+/// much, is asked of Chapa directly, so a forged webhook changes nothing.
 pub async fn webhook(
     State(state): State<AppState>,
     Json(payload): Json<ChapaWebhookPayload>,
 ) -> Result<(), AppError> {
-    if payload.status == "success" {
-        if let Some(meta) = payload.meta {
-            mark_active(&state, &meta.company_id, "chapa").await?;
-        }
+    let Some(plan) = pending_plan(&state, "chapa", &payload.tx_ref).await? else {
+        return Ok(());
+    };
+    let secret = Chapa::new(&state.config)?.secret_key;
+    let body: serde_json::Value = reqwest::Client::new()
+        .get(format!("https://api.chapa.co/v1/transaction/verify/{}", payload.tx_ref))
+        .bearer_auth(secret)
+        .send()
+        .await
+        .map_err(|e| AppError::Internal(format!("Chapa request failed: {e}")))?
+        .json()
+        .await
+        .map_err(|e| AppError::Internal(format!("Chapa response was not understood: {e}")))?;
+
+    let data = &body["data"];
+    let amount = data["amount"]
+        .as_f64()
+        .or_else(|| data["amount"].as_str().and_then(|a| a.parse().ok()))
+        .unwrap_or(0.0);
+    if data["status"] == "success" && data["currency"] == "ETB" && amount >= f64::from(plan.price_etb) {
+        mark_active(&state, "chapa", &payload.tx_ref).await?;
     }
     Ok(())
 }

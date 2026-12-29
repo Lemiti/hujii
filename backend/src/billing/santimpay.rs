@@ -1,14 +1,15 @@
 //! SantimPay (Ethiopian payment gateway) subscription checkout.
 //! API docs: <https://developer.santimpay.com/>.
 
-use axum::{extract::State, Json};
+use axum::extract::State;
 use serde::Deserialize;
 use serde_json::json;
 use uuid::Uuid;
 
-use super::{mark_active, PaymentProvider};
+use super::PaymentProvider;
 use crate::config::Config;
 use crate::error::AppError;
+use crate::plans::Plan;
 use crate::state::AppState;
 
 pub struct SantimPay {
@@ -29,16 +30,16 @@ impl PaymentProvider for SantimPay {
         &self,
         company_id: Uuid,
         company_name: &str,
-        plan: &str,
+        plan: &Plan,
+        tx_ref: &str,
     ) -> Result<String, AppError> {
-        let tx_id = format!("hujii-{company_id}-{}", Uuid::new_v4());
         let client = reqwest::Client::new();
         let resp = client
             .post("https://api.santimpay.com/api/v1/gateway/initiate-payment")
             .bearer_auth(&self.secret_key)
             .json(&json!({
-                "id": tx_id,
-                "amount": plan_amount_etb(plan),
+                "id": tx_ref,
+                "amount": plan.price_etb,
                 "reason": format!("Hujii subscription for {company_name}"),
                 "notifyUrl": "https://hujii.example/api/v1/webhooks/santimpay",
                 "thirdPartyId": company_id.to_string(),
@@ -61,37 +62,15 @@ impl PaymentProvider for SantimPay {
     }
 }
 
-fn plan_amount_etb(plan: &str) -> u32 {
-    match plan {
-        "starter" => 1500,
-        "business" => 4500,
-        "enterprise" => 12000,
-        _ => 1500,
-    }
-}
-
 #[derive(Deserialize)]
 struct SantimPayInitResponse {
     #[serde(rename = "checkoutUrl")]
     checkout_url: Option<String>,
 }
 
-#[derive(Deserialize)]
-pub struct SantimPayWebhookPayload {
-    pub status: String,
-    #[serde(rename = "thirdPartyId")]
-    pub third_party_id: String,
-}
-
-/// SantimPay posts a webhook on each transaction status change. Signature
-/// verification should be added before this goes to production, once the
-/// live secret is available to test against.
-pub async fn webhook(
-    State(state): State<AppState>,
-    Json(payload): Json<SantimPayWebhookPayload>,
-) -> Result<(), AppError> {
-    if payload.status.eq_ignore_ascii_case("completed") {
-        mark_active(&state, &payload.third_party_id, "santimpay").await?;
-    }
+/// SantimPay's notices are not verified yet, so they never grant a plan: a
+/// platform administrator confirms the payment and sets the plan by hand.
+pub async fn webhook(State(_state): State<AppState>, body: String) -> Result<(), AppError> {
+    tracing::info!("SantimPay notice received, awaiting manual confirmation ({} bytes)", body.len());
     Ok(())
 }

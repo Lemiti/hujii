@@ -1,21 +1,21 @@
 import { useQuery } from "@tanstack/react-query"
-import { ArrowUp, Check, Menu, Printer } from "lucide-react"
+import { ArrowUp, Menu, Printer } from "lucide-react"
 import { useEffect, type ReactNode } from "react"
 import { Link, useLocation, useParams } from "react-router"
 
-import { AntiGravity } from "@/components/motion"
+import { AntiGravity, Reveal } from "@/components/motion"
 import { anchor, headings, Markdown } from "@/components/markdown"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { ErrorState, Loading, Logo } from "@/components/shared"
 import { ThemeMenu } from "@/components/theme-picker"
-import { api, PLANS, type LegalDocument } from "@/lib/api"
+import { ComparisonTable, PlanCards } from "@/components/plans"
+import { api, type LegalDocument } from "@/lib/api"
 import { date } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 const FOOTER = [
-  { title: "Product", links: [["/", "Overview"], ["/pricing", "Pricing"], ["/signup", "Start free trial"], ["/signin", "Log in"]] },
+  { title: "Product", links: [["/", "Overview"], ["/pricing", "Pricing"], ["/signup", "Start free"], ["/signin", "Log in"]] },
   { title: "Legal", links: [["/legal/terms", "Terms of Service"], ["/legal/privacy", "Privacy Policy"], ["/legal/eula", "End User Licence"]] },
 ]
 
@@ -60,6 +60,8 @@ export function PublicLayout({ wide, children }: { wide?: boolean; children: Rea
   // would try to call it as the effect's cleanup and crash on navigation.
   useEffect(() => {
     window.scrollTo(0, 0)
+    // Anonymous page count. Failing to send it must never affect the page.
+    void api("/public/hit", "POST", { page: pathname }).catch(() => undefined)
   }, [pathname])
 
   return (
@@ -78,7 +80,7 @@ export function PublicLayout({ wide, children }: { wide?: boolean; children: Rea
               <Link to="/signin">Log in</Link>
             </Button>
             <Button asChild>
-              <Link to="/signup">Start free trial</Link>
+              <Link to="/signup">Start free</Link>
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -102,41 +104,46 @@ export function PublicLayout({ wide, children }: { wide?: boolean; children: Rea
   )
 }
 
+const QUESTIONS = [
+  ["What happens to screenshots on the Free plan?", "They are permanently deleted after 5 hours. Screenshots taken because of a block rule are kept for 24 hours."],
+  ["What if I stop paying?", "After a 3 day grace period the Free limits apply, and screenshots older than those limits are deleted. Export anything you need first."],
+  ["What happens to computers above the limit?", "Computers you already enrolled keep reporting. You cannot add more until you are within your plan."],
+  ["How do I pay?", "Monthly, in Ethiopian birr, from the Billing page after you sign in."],
+]
+
 export function Pricing() {
   return (
     <PublicLayout>
-      <h1 className="rise text-3xl font-extrabold sm:text-4xl">Simple monthly pricing</h1>
-      <p className="mt-3 text-muted-foreground">One flat price per company, paid monthly with Chapa or SantimPay.</p>
-      <div className="mt-10 grid gap-5 md:grid-cols-3">
-        {PLANS.map((plan, index) => (
-          <Card key={plan.id} className={cn("rise lift", plan.id === "business" && "ring-2 ring-primary")} style={{ animationDelay: `${index * 90}ms` }}>
-            <CardContent className="space-y-4">
-              <div>
-                <h2 className="text-xl font-bold">{plan.name}</h2>
-                <p className="text-sm text-muted-foreground">{plan.blurb}</p>
-              </div>
-              <p>
-                <span className="font-heading text-4xl font-extrabold">{plan.etb.toLocaleString()}</span>{" "}
-                <span className="text-sm text-muted-foreground">ETB / month</span>
-              </p>
-              <ul className="space-y-2 text-sm">
-                {["Activity tracking", "Screenshots", "Block rules", "Reports"].map((feature) => (
-                  <li key={feature} className="flex items-center gap-2">
-                    <Check className="size-4 text-success" /> {feature}
-                  </li>
-                ))}
-              </ul>
-              <Button asChild className="w-full" variant={plan.id === "business" ? "default" : "outline"}>
-                <Link to="/signup">Choose {plan.name}</Link>
-              </Button>
-            </CardContent>
-          </Card>
+      <div className="text-center">
+        <p className="rise text-xs font-bold tracking-[0.2em] text-primary uppercase">Pricing</p>
+        <h1 className="rise mt-3 text-3xl font-extrabold text-balance sm:text-5xl">Start free. Pay when the day gets bigger.</h1>
+        <p className="mx-auto mt-4 max-w-xl text-muted-foreground">Every account starts on Free. One flat price per company, paid monthly, with no charge per person.</p>
+      </div>
+      <div className="mt-12">
+        <PlanCards
+          action={(id) => (
+            <Button asChild className="w-full" variant={id === "business" ? "default" : "outline"}>
+              <Link to="/signup">{id === "free" ? "Start free" : "Start free, upgrade later"}</Link>
+            </Button>
+          )}
+        />
+      </div>
+      <Reveal className="mt-14">
+        <ComparisonTable />
+      </Reveal>
+      <div className="mt-14 grid gap-4 md:grid-cols-2">
+        {QUESTIONS.map(([question, answer], index) => (
+          <Reveal key={question} delay={index * 70}>
+            <div className="h-full rounded-2xl border bg-card p-5">
+              <h2 className="font-bold">{question}</h2>
+              <p className="mt-2 text-sm text-muted-foreground">{answer}</p>
+            </div>
+          </Reveal>
         ))}
       </div>
     </PublicLayout>
   )
 }
-
 const DOCUMENTS = [["terms", "Terms"], ["privacy", "Privacy"], ["eula", "EULA"]]
 
 export function Legal() {

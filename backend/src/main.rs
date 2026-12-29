@@ -10,7 +10,10 @@ mod device;
 mod e2e_test;
 mod error;
 mod insights;
+mod analytics;
 mod media;
+mod plans;
+mod retention;
 mod releases;
 mod platform;
 mod state;
@@ -32,7 +35,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let pool = db::init_pool(&config.database_url).await?;
     info!("Database connection pool initialized successfully.");
 
-    let app = app(AppState { pool, config });
+    let state = AppState { pool, config };
+    retention::start(state.clone());
+    let app = app(state);
 
     let port = std::env::var("PORT").unwrap_or_else(|_| "8080".to_string()).parse::<u16>()?;
     let addr = SocketAddr::from(([0, 0, 0, 0], port));
@@ -54,10 +59,10 @@ fn app(state: AppState) -> Router {
 
     let api_v1 = Router::new()
         .nest("/auth/company", company_auth::router())
-        .nest("/super", super_admin::router().merge(platform::admin_router()).merge(releases::admin_router()))
+        .nest("/super", super_admin::router().merge(platform::admin_router()).merge(analytics::admin_router()).merge(releases::admin_router()))
         .nest("/agent", releases::agent_router())
-        .nest("/public", platform::public_router())
-        .nest("/company", company::router().merge(insights::router()).merge(media::company_router()))
+        .nest("/public", platform::public_router().merge(analytics::public_router()))
+        .nest("/company", company::router().merge(insights::router()).merge(media::company_router()).merge(plans::router()))
         .nest("/company/billing", billing::company_router())
         .nest("/device", device::router().merge(media::device_router()))
         .nest("/webhooks", billing::webhook_router());
