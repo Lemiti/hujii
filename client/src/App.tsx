@@ -10,6 +10,9 @@ type Status = {
   queued: number;
 };
 
+/** Pre-filled for the hosted service; can still be changed for local testing. */
+const DEFAULT_SERVER = "https://hujii-backend.onrender.com";
+
 const COLLECTED = [
   "The application and window title in front, every 30 seconds while you are active",
   "Screenshots of your main screen: about every 5 minutes, when a manager asks, and when a blocked app is opened",
@@ -56,7 +59,7 @@ function Setup({ removed }: { removed: boolean }) {
       <form onSubmit={submit}>
         <label>
           Server address
-          <input name="server" placeholder="http://192.168.1.10:8080" required />
+          <input name="server" defaultValue={DEFAULT_SERVER} required />
         </label>
         <label>
           One-time code
