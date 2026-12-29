@@ -16,14 +16,28 @@ Result: `client/src-tauri/target/release/bundle/nsis/Hujii Agent_<version>_x64-s
 
 If the build reports "mismatched Tauri packages", align the two versions it names, for example `npm install @tauri-apps/api@~2.12`.
 
+## Signing key (needed for every build)
+
+Updates are signed. The app installs an update only if it matches the public key in `client/src-tauri/tauri.conf.json`. The private key is **not** in the repository; on the original build machine it is at `%USERPROFILE%\.tauri\hujii-agent.key` and has no password.
+
+```powershell
+$env:TAURI_SIGNING_PRIVATE_KEY = Get-Content "$env:USERPROFILE\.tauri\hujii-agent.key" -Raw
+npm run tauri -- build --ci
+```
+
+**Back the key up somewhere safe and private.** If it is lost, installed apps can never be updated again and every computer needs a manual reinstall. Anyone who has it, and control of the server, can push software to every computer.
+
 ## Release a new version
 
-1. Raise `"version"` in `client/src-tauri/tauri.conf.json`.
-2. Build.
-3. Upload the installer where the customer can download it, for example a GitHub Release.
-4. Users run the new installer over the old one. Enrollment is kept.
+1. Raise `version` in `client/src-tauri/Cargo.toml`.
+2. Build as above. Next to the installer is a `.sig` file.
+3. Upload the installer to a public `https://` address, for example a GitHub Release in a public repository.
+4. Sign in as platform admin, open **App updates** (`/admin/updates`), and enter the version, the download link and the contents of the `.sig` file.
+5. Publish. Running apps check every minute, open their window and ask the person to update. **Update now** downloads, verifies, installs and restarts. Enrollment is kept.
 
-There is no automatic update yet.
+**Withdraw** stops a version being offered. It does not downgrade computers that already installed it; publish a higher version to fix a bad release.
+
+Version 0.1.x has no updater, so those computers need the new installer run by hand once.
 
 ## Code signing
 

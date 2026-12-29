@@ -5,6 +5,7 @@ mod config;
 mod device;
 mod monitor;
 mod screenshot;
+mod updates;
 
 use tauri::{
     menu::{Menu, MenuItem},
@@ -32,6 +33,17 @@ async fn enroll(server: String, code: String, accepted: bool) -> Result<(), Stri
     device::enroll(&reqwest::Client::new(), &server, &code.trim().to_uppercase()).await
 }
 
+#[tauri::command]
+async fn install_update(app: AppHandle) -> Result<(), String> {
+    updates::install(app).await
+}
+
+/// "Later" on the update prompt: back to the tray.
+#[tauri::command]
+fn hide_window(window: tauri::WebviewWindow) {
+    let _ = window.hide();
+}
+
 fn show_window(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.show();
@@ -44,7 +56,8 @@ fn show_window(app: &AppHandle) {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show_window(app)))
-        .invoke_handler(tauri::generate_handler![status, enroll])
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .invoke_handler(tauri::generate_handler![status, enroll, install_update, hide_window])
         .setup(|app| {
             let open = MenuItem::with_id(app, "open", "Open Hujii", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "Quit (stops monitoring)", true, None::<&str>)?;
@@ -63,6 +76,7 @@ pub fn run() {
             tray.build(app)?;
 
             tauri::async_runtime::spawn(monitor::run());
+            tauri::async_runtime::spawn(updates::run(app.handle().clone()));
             Ok(())
         })
         // Closing the window keeps the agent in the tray.

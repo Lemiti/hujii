@@ -165,6 +165,11 @@ const GROUPS = [
       { method: 'POST', path: '/api/v1/super/password', auth: 'super', summary: 'Change your own password.',
         fields: [['current_password', 'string'], ['new_password', 'string, 8+']], request: { current_password: 'old', new_password: 'a-long-passphrase' }, responses: ['200 no body'] },
       { method: 'GET', path: '/api/v1/super/audit', auth: 'super', summary: 'The latest 300 administrator actions.', responses: ['200 array'] },
+      { method: 'GET', path: '/api/v1/super/releases', auth: 'super', summary: 'Published desktop app versions, and how many computers run each.', responses: ['200 { releases, installed }'] },
+      { method: 'POST', path: '/api/v1/super/releases', auth: 'super', summary: 'Publish a new desktop app version. Running apps ask to update within a minute.',
+        fields: [['version', 'string, higher than the latest'], ['url', 'https link to the installer'], ['signature', 'contents of the .sig file'], ['notes', 'string, optional']], request: { version: '0.2.1', url: 'https://example.com/Hujii-setup.exe', signature: 'dW50cnVzdGVkIGNvbW1lbnQ6...', notes: 'Bug fixes' }, responses: ['200 no body', '400 invalid field', '409 version not higher'] },
+      { method: 'DELETE', path: '/api/v1/super/releases/:id', auth: 'super', summary: 'Stop offering a version. Installed copies keep it.', responses: ['200 no body'] },
+      { method: 'GET', path: '/api/v1/agent/update', auth: 'none', summary: 'The latest version, in the form the Tauri updater expects.', responses: ['200 { version, url, signature, notes, pub_date }', '204 nothing published'] },
       { method: 'GET', path: '/api/v1/public/legal/:slug', auth: 'none', summary: 'A published legal page with operator details filled in.', responses: ['200 { slug, title, body, version, updated_at }', '404 not found'] },
     ] },
   {

@@ -4,7 +4,7 @@
 use axum::{
     async_trait,
     extract::{FromRef, FromRequestParts, Path, State},
-    http::request::Parts,
+    http::{request::Parts, HeaderMap},
     routing::{get, post},
     Json, Router, RequestPartsExt,
 };
@@ -150,8 +150,20 @@ struct HeartbeatResponse {
     server_time: DateTime<Utc>,
 }
 
-async fn heartbeat(_device: DeviceAuth) -> Json<HeartbeatResponse> {
-    // DeviceAuth already stamped last_seen; nothing else to do.
+async fn heartbeat(
+    device: DeviceAuth,
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> Json<HeartbeatResponse> {
+    // DeviceAuth already stamped last_seen. The version is only for the admin's
+    // rollout view, so failing to save it must not fail the heartbeat.
+    if let Some(version) = headers.get("x-agent-version").and_then(|value| value.to_str().ok()) {
+        let _ = sqlx::query("UPDATE devices SET agent_version = $1 WHERE id = $2 AND agent_version IS DISTINCT FROM $1")
+            .bind(version)
+            .bind(device.device_id)
+            .execute(&state.pool)
+            .await;
+    }
     Json(HeartbeatResponse { status: "acknowledged", server_time: Utc::now() })
 }
 

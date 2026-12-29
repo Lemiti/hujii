@@ -8,6 +8,7 @@ type Status = {
   server: string;
   last_sync: string | null;
   queued: number;
+  update: string | null;
 };
 
 /** Pre-filled for the hosted service; can still be changed for local testing. */
@@ -76,6 +77,38 @@ function Setup({ removed }: { removed: boolean }) {
   );
 }
 
+function UpdatePrompt({ version }: { version: string }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function install() {
+    setBusy(true);
+    setError("");
+    try {
+      await invoke("install_update");
+    } catch (message) {
+      setError(String(message));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="update" role="alert">
+      <h2>Update available</h2>
+      <p>Hujii {version} is ready. Please update now. Hujii restarts by itself and stays set up.</p>
+      {error && <p className="error">{error}</p>}
+      <div className="actions">
+        <button onClick={install} disabled={busy}>
+          {busy ? "Updating…" : "Update now"}
+        </button>
+        <button className="secondary" onClick={() => invoke("hide_window")} disabled={busy}>
+          Later
+        </button>
+      </div>
+    </section>
+  );
+}
+
 function Running({ status }: { status: Status }) {
   const state = STATES[status.state] ?? { label: "Connecting…", tone: "warn" };
   return (
@@ -112,5 +145,10 @@ export default function App() {
   }, []);
 
   if (!status) return null;
-  return <main>{status.enrolled ? <Running status={status} /> : <Setup removed={status.state === "removed"} />}</main>;
+  return (
+    <main>
+      {status.update && <UpdatePrompt version={status.update} />}
+      {status.enrolled ? <Running status={status} /> : <Setup removed={status.state === "removed"} />}
+    </main>
+  );
 }

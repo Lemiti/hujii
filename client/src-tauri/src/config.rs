@@ -16,4 +16,7 @@ pub const BLOCKLIST_REFRESH_SECS: u64 = 30;
 pub const SCREENSHOT_SECS: u64 = 300;
 pub const FIRST_SCREENSHOT_SECS: u64 = 20;
 pub const IDLE_AFTER_SECS: i64 = 120;
+pub const UPDATE_CHECK_SECS: u64 = 60;
+/// How often the window reappears while an update is waiting.
+pub const UPDATE_REMIND_SECS: u64 = 4 * 60 * 60;
 pub const MAX_TELEMETRY_BATCH: usize = 500; // must match the backend

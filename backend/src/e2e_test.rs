@@ -167,7 +167,26 @@ async fn flow(app: Router, email: String, signup: Value, owner: Value, company_i
     check("suspended agent blocked", call(&app, "POST", "/device/heartbeat", d, None).await, 403);
     check("reactivate", call(&app, "POST", &format!("/super/companies/{company_id}/reactivate"), &boss, None).await, 200);
 
-    check("remove person", call(&app, "DELETE", &format!("/company/employees/{person_id}"), a, None).await, 200);
+    // Releases are shared by everyone, so publish one older than any real agent
+    // (nobody will be offered an install) and withdraw it straight away.
+    let release = json!({"version": "0.0.1-e2e", "url": "https://example.com/setup.exe", "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHRlc3Q=", "notes": "test"});
+    check("company cannot publish", call(&app, "POST", "/super/releases", a, Some(release.clone())).await, 403);
+    let mut insecure = release.clone();
+    insecure["url"] = json!("http://example.com/setup.exe");
+    check("plain http refused", call(&app, "POST", "/super/releases", &boss, Some(insecure)).await, 400);
+    let before = check("release list", call(&app, "GET", "/super/releases", &boss, None).await, 200);
+    if before["releases"].as_array().unwrap().is_empty() {
+        check("nothing to update", call(&app, "GET", "/agent/update", "", None).await, 204);
+        check("publish", call(&app, "POST", "/super/releases", &boss, Some(release.clone())).await, 200);
+        check("same version refused", call(&app, "POST", "/super/releases", &boss, Some(release)).await, 409);
+        let update = check("agent sees release", call(&app, "GET", "/agent/update", "", None).await, 200);
+        assert_eq!(update["version"], "0.0.1-e2e", "{update}");
+        let list = check("release list", call(&app, "GET", "/super/releases", &boss, None).await, 200);
+        let id = list["releases"][0]["id"].as_str().unwrap();
+        check("withdraw", call(&app, "DELETE", &format!("/super/releases/{id}"), &boss, None).await, 200);
+    }
+
+    check("remove person",call(&app, "DELETE", &format!("/company/employees/{person_id}"), a, None).await, 200);
     check("removed agent refused", call(&app, "POST", "/device/heartbeat", d, None).await, 401);
     sqlx::query("DELETE FROM audit_log WHERE actor_email = $1").bind(&boss_email).execute(&db).await.unwrap();
     sqlx::query("DELETE FROM super_admins WHERE id = $1").bind(boss_id).execute(&db).await.unwrap();

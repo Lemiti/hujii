@@ -15,6 +15,7 @@ import { AuditLog, LegalEditor, PlatformOverview, PlatformSettings, Subscription
 import { Landing } from "@/pages/landing"
 import { Legal, Pricing } from "@/pages/public"
 import { Companies, CompanyPage } from "@/pages/super"
+import { AppUpdates } from "@/pages/updates"
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -52,6 +53,7 @@ export default function App() {
               <Route path="companies" element={<Companies />} />
               <Route path="subscriptions" element={<Subscriptions />} />
               <Route path="legal" element={<LegalEditor />} />
+              <Route path="updates" element={<AppUpdates />} />
               <Route path="audit" element={<AuditLog />} />
               <Route path="settings" element={<PlatformSettings />} />
               <Route path="companies/:id" element={<CompanyPage />} />

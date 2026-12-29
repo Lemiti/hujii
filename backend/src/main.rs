@@ -11,6 +11,7 @@ mod e2e_test;
 mod error;
 mod insights;
 mod media;
+mod releases;
 mod platform;
 mod state;
 mod super_admin;
@@ -53,7 +54,8 @@ fn app(state: AppState) -> Router {
 
     let api_v1 = Router::new()
         .nest("/auth/company", company_auth::router())
-        .nest("/super", super_admin::router().merge(platform::admin_router()))
+        .nest("/super", super_admin::router().merge(platform::admin_router()).merge(releases::admin_router()))
+        .nest("/agent", releases::agent_router())
         .nest("/public", platform::public_router())
         .nest("/company", company::router().merge(insights::router()).merge(media::company_router()))
         .nest("/company/billing", billing::company_router())

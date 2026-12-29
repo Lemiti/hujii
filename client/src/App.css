@@ -28,6 +28,11 @@ button {
 }
 button:disabled { opacity: .5; cursor: default; }
 .error { color: var(--danger); }
+.update { background: var(--surface); border: 2px solid var(--accent); border-radius: 12px; padding: 16px; margin-bottom: 20px; }
+.update h2 { font-size: 17px; margin: 0; }
+.actions { display: flex; gap: 8px; }
+.actions button { flex: 1; }
+button.secondary { background: transparent; color: var(--text); border: 1px solid var(--control); }
 .state { font-weight: 600; }
 .state.ok { color: var(--ok); }
 .state.warn { color: var(--warn); }

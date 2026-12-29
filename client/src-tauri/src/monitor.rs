@@ -21,6 +21,8 @@ pub struct Status {
     pub server: String,
     pub last_sync: Option<String>,
     pub queued: usize,
+    /// Version waiting to be installed, if the admin has published one.
+    pub update: Option<String>,
 }
 
 pub static STATUS: Mutex<Status> = Mutex::new(Status {
@@ -29,6 +31,7 @@ pub static STATUS: Mutex<Status> = Mutex::new(Status {
     server: String::new(),
     last_sync: None,
     queued: 0,
+    update: None,
 });
 
 fn update(change: impl FnOnce(&mut Status)) {
@@ -131,6 +134,7 @@ async fn check_in(client: &Client, token: &str) -> &'static str {
     let response = client
         .post(format!("{}/api/v1/device/heartbeat", config::backend_url()))
         .bearer_auth(token)
+        .header("x-agent-version", env!("CARGO_PKG_VERSION"))
         .send()
         .await;
     match response {
