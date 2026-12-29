@@ -7,11 +7,13 @@ import { Link } from "react-router"
 import { toast } from "sonner"
 
 import { Markdown } from "@/components/markdown"
+import { usePaidPlans } from "@/components/plans"
 import { Confirm, DataTable, EmptyState, ErrorState, Filter, Loading, PageHeader, Pill, Stat } from "@/components/shared"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import {
   api,
@@ -210,6 +212,46 @@ export function AuditLog() {
   )
 }
 
+// ── Pricing switch ──────────────────────────────────────────────────────────
+
+function PricingSwitch() {
+  const queryClient = useQueryClient()
+  const paid = usePaidPlans()
+  const save = useMutation({
+    mutationFn: (next: boolean) => api("/super/pricing", "PUT", { paid: next }),
+    onSuccess: () => {
+      toast.success("Pricing updated")
+      queryClient.invalidateQueries({ queryKey: ["pricing"] })
+      queryClient.invalidateQueries({ queryKey: ["subscriptions"] })
+    },
+    onError: (error) => toast.error(error.message),
+  })
+
+  return (
+    <Card>
+      <CardContent className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-bold">Paid plans</h2>
+          <Confirm
+            trigger={<Switch aria-label="Charge for paid plans" checked={paid} disabled={save.isPending} />}
+            title={paid ? "Make all plans free?" : "Start charging for paid plans?"}
+            description={paid
+              ? "Any company can start any plan without paying."
+              : "New upgrades need a payment. Plans started free stay active for 30 more days, so check the payment keys are set up first."}
+            action={paid ? "Make free" : "Start charging"}
+            onConfirm={() => save.mutate(!paid)}
+          />
+        </div>
+        <p className="text-sm text-muted-foreground">
+          {paid
+            ? "Companies pay through Chapa or SantimPay to start a paid plan."
+            : "Early access: companies start any plan at no cost. Turn charging on when you are ready."}
+        </p>
+      </CardContent>
+    </Card>
+  )
+}
+
 // ── Settings: operator details, administrators, own password ────────────────
 
 export function PlatformSettings() {
@@ -233,6 +275,8 @@ export function PlatformSettings() {
     <>
       <PageHeader title="Settings" />
       <div className="grid items-start gap-4 lg:grid-cols-2">
+        <PricingSwitch />
+
         <Card>
           <CardContent>
             <h2 className="font-bold">Operator details</h2>
