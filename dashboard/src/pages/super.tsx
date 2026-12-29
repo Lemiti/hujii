@@ -38,14 +38,14 @@ export function Companies() {
   return (
     <>
       <PageHeader title="Companies" />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Stat label="Total companies" value={companies.data.length} />
         <Stat label="Active" value={count("active")} />
         <Stat label="On trial" value={count("trial")} />
         <Stat label="Suspended" value={count("suspended")} />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Input className="max-w-xs" placeholder="Search companies" value={search} onChange={(event) => setSearch(event.target.value)} />
+        <Input className="w-full sm:max-w-xs" placeholder="Search companies" value={search} onChange={(event) => setSearch(event.target.value)} />
         <Filter
           value={status}
           onChange={setStatus}
@@ -98,7 +98,7 @@ export function CompanyPage() {
           />
         )}
       </PageHeader>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Stat label="Administrators" value={detail.data.admin_count} />
         <Stat label="People" value={detail.data.employee_count} />
         <Stat label="Computers" value={detail.data.device_count} />
@@ -107,7 +107,7 @@ export function CompanyPage() {
       <Card>
         <CardContent>
           <h2 className="font-bold">Administrators</h2>
-          <ul className="mt-2 text-sm text-muted-foreground">{admins.map((email) => <li key={email}>{email}</li>)}</ul>
+          <ul className="mt-2 text-sm text-muted-foreground">{admins.map((email) => <li key={email} className="break-all">{email}</li>)}</ul>
         </CardContent>
       </Card>
     </>
