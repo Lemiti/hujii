@@ -21,6 +21,17 @@ export function usePlan() {
   })
 }
 
+/** Whether the platform charges yet. Assumed free until the server says otherwise. */
+export function usePaidPlans() {
+  return useQuery({
+    queryKey: ["pricing"],
+    queryFn: () => api<{ paid: boolean }>("/public/pricing"),
+    staleTime: 30_000,
+  }).data?.paid ?? false
+}
+
+export const FREE_NOTE = "Free during early access"
+
 export function upgrade(reason?: string) {
   window.dispatchEvent(new CustomEvent(UPGRADE_EVENT, { detail: reason }))
 }
@@ -43,6 +54,7 @@ export function UpgradeDialog() {
     return () => window.removeEventListener(UPGRADE_EVENT, open)
   }, [])
   const close = () => setState((current) => ({ ...current, open: false }))
+  const paid = usePaidPlans()
 
   return (
     <Dialog open={state.open} onOpenChange={(open) => !open && close()}>
@@ -68,7 +80,8 @@ export function UpgradeDialog() {
             {PAID_PLANS.map((plan) => (
               <li key={plan.id} className={cn("lift rounded-xl border p-4", plan.id === "business" && "border-primary ring-1 ring-primary")}>
                 <p className="font-heading font-bold">{plan.name}</p>
-                <p className="mt-1"><span className="font-heading text-2xl font-extrabold">{plan.etb.toLocaleString()}</span> <span className="text-xs text-muted-foreground">ETB / month</span></p>
+                <p className="mt-1"><span className={cn("font-heading text-2xl font-extrabold", !paid && "text-muted-foreground line-through")}>{plan.etb.toLocaleString()}</span> <span className="text-xs text-muted-foreground">ETB / month</span></p>
+                {!paid && <p className="text-xs font-semibold text-success">{FREE_NOTE}</p>}
                 <p className="mt-2 text-xs text-muted-foreground">{plan.highlights[0]}. {plan.highlights[1]}.</p>
               </li>
             ))}
@@ -84,6 +97,7 @@ export function UpgradeDialog() {
 }
 
 export function PlanCards({ current, action }: { current?: PlanId; action: (id: PlanId) => ReactNode }) {
+  const paid = usePaidPlans()
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {PLANS.map((plan, index) => (
@@ -95,7 +109,8 @@ export function PlanCards({ current, action }: { current?: PlanId; action: (id: 
           {plan.id === "business" && <span className="absolute -top-3 left-5 rounded-full bg-brand px-3 py-0.5 text-xs font-bold text-[#13201f]">Most popular</span>}
           <h2 className="text-lg font-bold">{plan.name}{current === plan.id && <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-xs text-accent-foreground">Your plan</span>}</h2>
           <p className="text-sm text-muted-foreground">{plan.blurb}</p>
-          <p className="mt-4"><span className="font-heading text-4xl font-extrabold">{plan.etb.toLocaleString()}</span> <span className="text-sm text-muted-foreground">ETB / month</span></p>
+          <p className="mt-4"><span className={cn("font-heading text-4xl font-extrabold", !paid && plan.etb > 0 && "text-muted-foreground line-through")}>{plan.etb.toLocaleString()}</span> <span className="text-sm text-muted-foreground">ETB / month</span></p>
+          {!paid && plan.etb > 0 && <p className="text-sm font-semibold text-success">{FREE_NOTE}</p>}
           <ul className="mt-4 mb-5 space-y-2 text-sm">
             {plan.highlights.map((item) => (
               <li key={item} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-success" /> {item}</li>

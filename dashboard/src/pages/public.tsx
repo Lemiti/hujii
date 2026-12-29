@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { ErrorState, Loading, Logo } from "@/components/shared"
 import { ThemeMenu } from "@/components/theme-picker"
-import { ComparisonTable, PlanCards } from "@/components/plans"
+import { ComparisonTable, PlanCards, usePaidPlans } from "@/components/plans"
 import { api, type LegalDocument } from "@/lib/api"
 import { date } from "@/lib/format"
 import { cn } from "@/lib/utils"
@@ -112,18 +112,19 @@ const QUESTIONS = [
 ]
 
 export function Pricing() {
+  const paid = usePaidPlans()
   return (
     <PublicLayout>
       <div className="text-center">
         <p className="rise text-xs font-bold tracking-[0.2em] text-primary uppercase">Pricing</p>
-        <h1 className="rise mt-3 text-3xl font-extrabold text-balance sm:text-5xl">Start free. Pay when the day gets bigger.</h1>
-        <p className="mx-auto mt-4 max-w-xl text-muted-foreground">Every account starts on Free. One flat price per company, paid monthly, with no charge per person.</p>
+        <h1 className="rise mt-3 text-3xl font-extrabold text-balance sm:text-5xl">{paid ? "Start free. Pay when the day gets bigger." : "Every plan is free during early access."}</h1>
+        <p className="mx-auto mt-4 max-w-xl text-muted-foreground">{paid ? "Every account starts on Free. One flat price per company, paid monthly, with no charge per person." : "Every account starts on Free. Start any paid plan from the Billing page at no cost for now."}</p>
       </div>
       <div className="mt-12">
         <PlanCards
           action={(id) => (
             <Button asChild className="w-full" variant={id === "business" ? "default" : "outline"}>
-              <Link to="/signup">{id === "free" ? "Start free" : "Start free, upgrade later"}</Link>
+              <Link to="/signup">{id === "free" || !paid ? "Start free" : "Start free, upgrade later"}</Link>
             </Button>
           )}
         />
@@ -132,7 +133,7 @@ export function Pricing() {
         <ComparisonTable />
       </Reveal>
       <div className="mt-14 grid gap-4 md:grid-cols-2">
-        {QUESTIONS.map(([question, answer], index) => (
+        {QUESTIONS.map(([question, text]) => [question, !paid && question === "How do I pay?" ? "You don't, for now. Sign in, open the Billing page and start any plan free." : text]).map(([question, answer], index) => (
           <Reveal key={question} delay={index * 70}>
             <div className="h-full rounded-2xl border bg-card p-5">
               <h2 className="font-bold">{question}</h2>
