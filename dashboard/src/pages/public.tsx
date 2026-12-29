@@ -56,7 +56,11 @@ function SiteFooter() {
 
 export function PublicLayout({ wide, children }: { wide?: boolean; children: ReactNode }) {
   const { pathname } = useLocation()
-  useEffect(() => window.scrollTo(0, 0), [pathname])
+  // Braces matter: newer browsers return a Promise from scrollTo, and React
+  // would try to call it as the effect's cleanup and crash on navigation.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
 
   return (
     <div className="flex min-h-svh flex-col overflow-x-clip">
