@@ -22,7 +22,7 @@ export function AppBars({ apps, limit = 6 }: { apps: AppUsage[]; limit?: number 
         <li key={app.app}>
           <div className="flex justify-between gap-3 text-sm">
             <span className="truncate">{app.app}</span>
-            <span className="font-semibold tabular-nums">{duration(app.seconds)}</span>
+            <span className="shrink-0 font-semibold tabular-nums">{duration(app.seconds)}</span>
           </div>
           <div className="mt-1 h-2 rounded-full bg-muted">
             <div className="h-2 rounded-full bg-primary" style={{ width: `${(app.seconds / max) * 100}%` }} />
@@ -57,14 +57,14 @@ export function Overview() {
           </Button>
         </EmptyState>
       )}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Stat label="Online now" value={`${counts.online} of ${counts.computers}`} hint={`${counts.people} people`} />
         <Stat label="Blocked attempts today" value={counts.blocked_today} />
         <Stat label="Offline more than 24h" value={counts.offline_over_day} />
         <Stat label="Active block rules" value={counts.active_rules} />
       </div>
       <div className="grid gap-4 lg:grid-cols-5">
-        <Card className="lg:col-span-3">
+        <Card className="min-w-0 lg:col-span-3">
           <CardHeader>
             <CardTitle>Active computers by hour, today</CardTitle>
           </CardHeader>
@@ -84,7 +84,7 @@ export function Overview() {
             )}
           </CardContent>
         </Card>
-        <Card className="lg:col-span-2">
+        <Card className="min-w-0 lg:col-span-2">
           <CardHeader>
             <CardTitle>Most used apps today</CardTitle>
           </CardHeader>
