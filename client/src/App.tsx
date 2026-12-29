@@ -1,51 +1,113 @@
-import { useState } from "react";
-import reactLogo from "./assets/react.svg";
 import { invoke } from "@tauri-apps/api/core";
+import { useEffect, useState, type FormEvent } from "react";
 import "./App.css";
 
-function App() {
-  const [greetMsg, setGreetMsg] = useState("");
-  const [name, setName] = useState("");
+type Status = {
+  enrolled: boolean;
+  state: string;
+  server: string;
+  last_sync: string | null;
+  queued: number;
+};
 
-  async function greet() {
-    // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-    setGreetMsg(await invoke("greet", { name }));
+const COLLECTED = [
+  "The application and window title in front, every 30 seconds while you are active",
+  "Screenshots of your main screen: about every 5 minutes, when a manager asks, and when a blocked app is opened",
+  "Active and idle time, and how many key presses and clicks (never which keys)",
+  "This computer's name and operating system",
+];
+
+const STATES: Record<string, { label: string; tone: string }> = {
+  monitoring: { label: "Monitoring is on", tone: "ok" },
+  offline: { label: "Server unreachable. Activity is kept and sent later.", tone: "warn" },
+  paused: { label: "Paused: the company account is suspended", tone: "warn" },
+  removed: { label: "This computer was removed", tone: "warn" },
+};
+
+function Setup({ removed }: { removed: boolean }) {
+  const [accepted, setAccepted] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setBusy(true);
+    setError("");
+    try {
+      await invoke("enroll", { server: form.get("server"), code: form.get("code"), accepted });
+    } catch (message) {
+      setError(String(message));
+    }
+    setBusy(false);
   }
 
   return (
-    <main className="container">
-      <h1>Welcome to Tauri + React</h1>
-
-      <div className="row">
-        <a href="https://vite.dev" target="_blank">
-          <img src="/vite.svg" className="logo vite" alt="Vite logo" />
-        </a>
-        <a href="https://tauri.app" target="_blank">
-          <img src="/tauri.svg" className="logo tauri" alt="Tauri logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <p>Click on the Tauri, Vite, and React logos to learn more.</p>
-
-      <form
-        className="row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          greet();
-        }}
-      >
-        <input
-          id="greet-input"
-          onChange={(e) => setName(e.currentTarget.value)}
-          placeholder="Enter a name..."
-        />
-        <button type="submit">Greet</button>
+    <>
+      <h1>Set up this work computer</h1>
+      {removed && <p className="error">This computer was removed from the company. Enter a new code to enroll it again.</p>}
+      <p>Once enrolled, your employer can see:</p>
+      <ul>
+        {COLLECTED.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+      <p>Apps your employer has blocked are closed, and unsaved work in them is lost.</p>
+      <form onSubmit={submit}>
+        <label>
+          Server address
+          <input name="server" placeholder="http://192.168.1.10:8080" required />
+        </label>
+        <label>
+          One-time code
+          <input name="code" placeholder="K7F2-9QXM" required autoComplete="off" />
+        </label>
+        <label className="check">
+          <input type="checkbox" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} />
+          I have read this and agree to be monitored on this computer.
+        </label>
+        {error && <p className="error">{error}</p>}
+        <button disabled={!accepted || busy}>{busy ? "Connecting…" : "Start"}</button>
       </form>
-      <p>{greetMsg}</p>
-    </main>
+    </>
   );
 }
 
-export default App;
+function Running({ status }: { status: Status }) {
+  const state = STATES[status.state] ?? { label: "Connecting…", tone: "warn" };
+  return (
+    <>
+      <h1>Hujii</h1>
+      <p className={`state ${state.tone}`}>{state.label}</p>
+      <dl>
+        <dt>Server</dt>
+        <dd>{status.server}</dd>
+        <dt>Last contact</dt>
+        <dd>{status.last_sync ? new Date(status.last_sync).toLocaleTimeString() : "Not yet"}</dd>
+        <dt>Waiting to send</dt>
+        <dd>{status.queued}</dd>
+      </dl>
+      <p>Your employer can see:</p>
+      <ul>
+        {COLLECTED.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+      <p>Closing this window keeps Hujii running in the system tray.</p>
+    </>
+  );
+}
+
+export default function App() {
+  const [status, setStatus] = useState<Status | null>(null);
+
+  useEffect(() => {
+    const read = () => invoke<Status>("status").then(setStatus);
+    read();
+    const timer = setInterval(read, 1500);
+    return () => clearInterval(timer);
+  }, []);
+
+  if (!status) return null;
+  return <main>{status.enrolled ? <Running status={status} /> : <Setup removed={status.state === "removed"} />}</main>;
+}
