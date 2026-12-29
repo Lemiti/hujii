@@ -3,6 +3,7 @@ mod cache;
 mod commands;
 mod config;
 mod device;
+mod block;
 mod monitor;
 mod screenshot;
 mod updates;
