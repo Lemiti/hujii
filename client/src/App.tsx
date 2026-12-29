@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState, type FormEvent } from "react";
+import logo from "../src-tauri/icons/128x128.png";
 import "./App.css";
 
 type Status = {
@@ -16,7 +17,7 @@ const DEFAULT_SERVER = "https://hujii-backend.onrender.com";
 
 const COLLECTED = [
   "The application and window title in front, every 30 seconds while you are active",
-  "Screenshots of your main screen: about every 5 minutes, when a manager asks, and when a blocked app is opened",
+  "Screenshots of your main screen: about every 5 minutes, when a manager asks, and when a blocked app or website is opened",
   "Active and idle time, and how many key presses and clicks (never which keys)",
   "This computer's name and operating system",
 ];
@@ -48,6 +49,7 @@ function Setup({ removed }: { removed: boolean }) {
 
   return (
     <>
+      <img className="logo" src={logo} alt="" />
       <h1>Set up this work computer</h1>
       {removed && <p className="error">This computer was removed from the company. Enter a new code to enroll it again.</p>}
       <p>Once enrolled, your employer can see:</p>
@@ -56,7 +58,7 @@ function Setup({ removed }: { removed: boolean }) {
           <li key={item}>{item}</li>
         ))}
       </ul>
-      <p>Apps your employer has blocked are closed, and unsaved work in them is lost.</p>
+      <p>Websites your employer has blocked have their tab closed. Blocked apps are closed, and unsaved work in them is lost.</p>
       <form onSubmit={submit}>
         <label>
           Server address
@@ -113,6 +115,7 @@ function Running({ status }: { status: Status }) {
   const state = STATES[status.state] ?? { label: "Connecting…", tone: "warn" };
   return (
     <>
+      <img className="logo" src={logo} alt="" />
       <h1>Hujii</h1>
       <p className={`state ${state.tone}`}>{state.label}</p>
       <dl>
