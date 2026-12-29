@@ -117,7 +117,7 @@ npm run tauri dev
 To connect a computer: sign in to the console, open **People**, add a person, and type the code into the agent. A code works once and expires after 15 minutes.
 
 > [!WARNING]
-> Block rules force-close apps, and unsaved work is lost. A rule also matches window titles, so `youtube` closes the whole browser. Try rules on a test computer first.
+> Block rules force-close apps, and unsaved work is lost. A rule also matches window titles: in a browser, `youtube` closes just that tab, while a rule naming a program closes the whole program. Try rules on a test computer first.
 
 ## Configuration
 
