@@ -1,0 +1,475 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Overview — Hujii</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-marigold': '#F2B441',
+        'chart-1': '#0E6070',
+        'chart-2': '#B7791F',
+        'chart-3': '#6B4E9B',
+        'chart-4': '#3F7D4A',
+        'chart-5': '#A84B6F',
+        'chart-6': '#768783',
+        'light-primary': '#0E6070',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-hover': '#0A4A57',
+        'light-primary-container': '#E0EEF0',
+        'light-on-primary-container': '#0E6070',
+        'light-background': '#F6F8F7',
+        'light-on-background': '#13201F',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#13201F',
+        'light-surface-raised': '#EBF0EF',
+        'light-on-surface-raised': '#13201F',
+        'light-on-surface-variant': '#4E605D',
+        'light-outline': '#768783',
+        'light-outline-variant': '#D7DFDD',
+        'light-success': '#2A7338',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#E6F2E8',
+        'light-on-success-container': '#2A7338',
+        'light-warning': '#8A5700',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FCF0D8',
+        'light-on-warning-container': '#8A5700',
+        'light-error': '#B3261E',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FBEAE9',
+        'light-on-error-container': '#B3261E',
+        'light-neutral': '#4E605D',
+        'light-on-neutral': '#FFFFFF',
+        'light-neutral-container': '#EBF0EF',
+        'light-on-neutral-container': '#4E605D',
+        'dark-primary': '#62C3D3',
+        'dark-on-primary': '#06272D',
+        'dark-primary-hover': '#72B5C7',
+        'dark-primary-container': '#003640',
+        'dark-on-primary-container': '#ABEDFF',
+        'dark-background': '#0F1414',
+        'dark-on-background': '#E8EFEE',
+        'dark-surface': '#161D1D',
+        'dark-on-surface': '#E8EFEE',
+        'dark-surface-raised': '#1F2828',
+        'dark-on-surface-raised': '#E8EFEE',
+        'dark-on-surface-variant': '#9BADAA',
+        'dark-outline': '#4E605D',
+        'dark-outline-variant': '#2C3737',
+        'dark-success': '#7BC886',
+        'dark-on-success': '#06272D',
+        'dark-warning': '#E9B657',
+        'dark-on-warning': '#281900',
+        'dark-error': '#F28D85',
+        'dark-on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '32px', letterSpacing: '1.5px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex bg-light-background text-light-on-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Fixed 240px left sidebar -->
+    <aside class="w-60 shrink-0 min-h-[1024px] bg-light-surface border-r border-light-outline-variant flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div>
+        <!-- Hujii wordmark -->
+        <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant">
+          <a href="Overview.html" class="inline-flex items-center gap-gutter-sm rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <span class="w-8 h-8 rounded bg-brand-marigold flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="2" y="3" width="14" height="12" rx="2" stroke="#13201F" stroke-width="1.75"></rect>
+                <path d="M5 7H13M5 11H10" stroke="#13201F" stroke-width="1.75" stroke-linecap="round"></path>
+              </svg>
+            </span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Hujii</span>
+          </a>
+        </div>
+
+        <!-- Primary navigation -->
+        <nav aria-label="Console" class="px-gutter-sm py-gutter-md flex flex-col gap-gutter-xs">
+          <a href="Overview.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Overview</span>
+          </a>
+
+          <a href="#people" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-raised hover:text-light-on-surface font-label text-label-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span>
+            <span data-design-text-token="label-lg">People</span>
+          </a>
+
+          <a href="#activity" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-raised hover:text-light-on-surface font-label text-label-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">list_alt</span>
+            <span data-design-text-token="label-lg">Activity</span>
+          </a>
+
+          <a href="#screenshots" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-raised hover:text-light-on-surface font-label text-label-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">photo_library</span>
+            <span data-design-text-token="label-lg">Screenshots</span>
+          </a>
+
+          <a href="#block-rules" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-raised hover:text-light-on-surface font-label text-label-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">block</span>
+            <span data-design-text-token="label-lg">Block rules</span>
+          </a>
+
+          <a href="#reports" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-raised hover:text-light-on-surface font-label text-label-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span>
+            <span data-design-text-token="label-lg">Reports</span>
+          </a>
+
+          <a href="#billing" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-raised hover:text-light-on-surface font-label text-label-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span>
+            <span data-design-text-token="label-lg">Billing</span>
+          </a>
+
+          <a href="#settings" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-raised hover:text-light-on-surface font-label text-label-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Signed-in manager and company name -->
+      <div class="px-gutter-lg py-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Amara Tesfaye</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Acme Logistics</span>
+      </div>
+    </aside>
+
+    <!-- Main column -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Slim top bar -->
+      <header class="w-full bg-light-surface border-b border-light-outline-variant px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Overview</h1>
+
+        <span data-design-text-token="label-sm" class="font-label text-label-sm bg-light-success-container text-light-on-success-container px-gutter-sm py-gutter-xs rounded-full inline-flex items-center gap-gutter-xs">
+          <span class="w-2 h-2 rounded-full bg-light-success" aria-hidden="true"></span>
+          Connected
+        </span>
+      </header>
+
+      <!-- Main content (max 1200px) -->
+      <main class="flex-1 w-full max-w-6xl mx-auto px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
+
+        <!-- Top: four stat tiles in one row -->
+        <section aria-label="Summary metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+          <!-- COMPONENT: card-elevated -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface border border-light-outline-variant rounded-md p-gutter-md flex flex-col justify-between gap-gutter-sm">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Online now</h2>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">18 of 24</p>
+          </article>
+
+          <!-- COMPONENT: card-elevated -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface border border-light-outline-variant rounded-md p-gutter-md flex flex-col justify-between gap-gutter-sm">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Blocked attempts today</h2>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">7</p>
+          </article>
+
+          <!-- COMPONENT: card-elevated -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface border border-light-outline-variant rounded-md p-gutter-md flex flex-col justify-between gap-gutter-sm">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Offline more than 24h</h2>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">2</p>
+          </article>
+
+          <!-- COMPONENT: card-elevated -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface border border-light-outline-variant rounded-md p-gutter-md flex flex-col justify-between gap-gutter-sm">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Active block rules</h2>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">12</p>
+          </article>
+        </section>
+
+        <!-- Middle: two columns -->
+        <section aria-label="Activity overview" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+
+          <!-- Left (wider): Bar chart "Active computers by hour, today" 08:00 to 18:00 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="lg:col-span-7 h-full bg-light-surface border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+            <header class="flex items-center justify-between gap-gutter-md">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Active computers by hour, today</h2>
+              <div class="inline-flex items-center gap-gutter-xs">
+                <span class="w-2.5 h-2.5 rounded-sm bg-chart-1" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Computers (max 24)</span>
+              </div>
+            </header>
+
+            <!-- Bar chart -->
+            <div class="flex items-end gap-gutter-sm h-52 pt-gutter-md border-b border-light-outline-variant">
+              <!-- 08:00 (11) -->
+              <div class="flex-1 h-full flex flex-col items-center justify-end gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">11</span>
+                <div class="w-full bg-chart-1 rounded-t-sm" style="height: 46%;"></div>
+              </div>
+              <!-- 09:00 (19) -->
+              <div class="flex-1 h-full flex flex-col items-center justify-end gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">19</span>
+                <div class="w-full bg-chart-1 rounded-t-sm" style="height: 79%;"></div>
+              </div>
+              <!-- 10:00 (22) -->
+              <div class="flex-1 h-full flex flex-col items-center justify-end gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">22</span>
+                <div class="w-full bg-chart-1 rounded-t-sm" style="height: 92%;"></div>
+              </div>
+              <!-- 11:00 (21) -->
+              <div class="flex-1 h-full flex flex-col items-center justify-end gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">21</span>
+                <div class="w-full bg-chart-1 rounded-t-sm" style="height: 88%;"></div>
+              </div>
+              <!-- 12:00 (15) -->
+              <div class="flex-1 h-full flex flex-col items-center justify-end gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">15</span>
+                <div class="w-full bg-chart-1 rounded-t-sm" style="height: 63%;"></div>
+              </div>
+              <!-- 13:00 (18) -->
+              <div class="flex-1 h-full flex flex-col items-center justify-end gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">18</span>
+                <div class="w-full bg-chart-1 rounded-t-sm" style="height: 75%;"></div>
+              </div>
+              <!-- 14:00 (22) -->
+              <div class="flex-1 h-full flex flex-col items-center justify-end gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">22</span>
+                <div class="w-full bg-chart-1 rounded-t-sm" style="height: 92%;"></div>
+              </div>
+              <!-- 15:00 (20) -->
+              <div class="flex-1 h-full flex flex-col items-center justify-end gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">20</span>
+                <div class="w-full bg-chart-1 rounded-t-sm" style="height: 83%;"></div>
+              </div>
+              <!-- 16:00 (18) -->
+              <div class="flex-1 h-full flex flex-col items-center justify-end gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">18</span>
+                <div class="w-full bg-chart-1 rounded-t-sm" style="height: 75%;"></div>
+              </div>
+              <!-- 17:00 (14) -->
+              <div class="flex-1 h-full flex flex-col items-center justify-end gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">14</span>
+                <div class="w-full bg-chart-1 rounded-t-sm" style="height: 58%;"></div>
+              </div>
+              <!-- 18:00 (6) -->
+              <div class="flex-1 h-full flex flex-col items-center justify-end gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">6</span>
+                <div class="w-full bg-chart-1 rounded-t-sm" style="height: 25%;"></div>
+              </div>
+            </div>
+
+            <!-- Hour labels -->
+            <div class="flex items-center gap-gutter-sm">
+              <span data-design-text-token="label-sm" class="flex-1 text-center font-label text-label-sm text-light-on-surface-variant tabular-nums">08:00</span>
+              <span data-design-text-token="label-sm" class="flex-1 text-center font-label text-label-sm text-light-on-surface-variant tabular-nums">09:00</span>
+              <span data-design-text-token="label-sm" class="flex-1 text-center font-label text-label-sm text-light-on-surface-variant tabular-nums">10:00</span>
+              <span data-design-text-token="label-sm" class="flex-1 text-center font-label text-label-sm text-light-on-surface-variant tabular-nums">11:00</span>
+              <span data-design-text-token="label-sm" class="flex-1 text-center font-label text-label-sm text-light-on-surface-variant tabular-nums">12:00</span>
+              <span data-design-text-token="label-sm" class="flex-1 text-center font-label text-label-sm text-light-on-surface-variant tabular-nums">13:00</span>
+              <span data-design-text-token="label-sm" class="flex-1 text-center font-label text-label-sm text-light-on-surface-variant tabular-nums">14:00</span>
+              <span data-design-text-token="label-sm" class="flex-1 text-center font-label text-label-sm text-light-on-surface-variant tabular-nums">15:00</span>
+              <span data-design-text-token="label-sm" class="flex-1 text-center font-label text-label-sm text-light-on-surface-variant tabular-nums">16:00</span>
+              <span data-design-text-token="label-sm" class="flex-1 text-center font-label text-label-sm text-light-on-surface-variant tabular-nums">17:00</span>
+              <span data-design-text-token="label-sm" class="flex-1 text-center font-label text-label-sm text-light-on-surface-variant tabular-nums">18:00</span>
+            </div>
+          </article>
+
+          <!-- Right: Ranked list "Most used apps today" with horizontal bars -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="lg:col-span-5 h-full bg-light-surface border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-lg">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Most used apps today</h2>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Total hours</span>
+            </header>
+
+            <ul class="flex flex-col gap-gutter-md">
+              <li class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Microsoft Word</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface tabular-nums">28h 40m</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-light-surface-raised overflow-hidden">
+                  <div class="h-full bg-chart-1 rounded-full" style="width: 100%;"></div>
+                </div>
+              </li>
+
+              <li class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Google Chrome</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface tabular-nums">21h 15m</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-light-surface-raised overflow-hidden">
+                  <div class="h-full bg-chart-1 rounded-full" style="width: 74%;"></div>
+                </div>
+              </li>
+
+              <li class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Microsoft Excel</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface tabular-nums">16h 50m</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-light-surface-raised overflow-hidden">
+                  <div class="h-full bg-chart-1 rounded-full" style="width: 59%;"></div>
+                </div>
+              </li>
+
+              <li class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Slack</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface tabular-nums">11h 20m</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-light-surface-raised overflow-hidden">
+                  <div class="h-full bg-chart-1 rounded-full" style="width: 40%;"></div>
+                </div>
+              </li>
+
+              <li class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Visual Studio Code</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface tabular-nums">9h 05m</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-light-surface-raised overflow-hidden">
+                  <div class="h-full bg-chart-1 rounded-full" style="width: 32%;"></div>
+                </div>
+              </li>
+            </ul>
+          </article>
+
+        </section>
+
+        <!-- Bottom: "Needs attention" list with three rows -->
+        <section aria-label="Needs attention" class="bg-light-surface border border-light-outline-variant rounded-md overflow-hidden">
+          <header class="px-gutter-lg py-gutter-md bg-light-surface-raised border-b border-light-outline-variant">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Needs attention</h2>
+          </header>
+
+          <ul class="divide-y divide-light-outline-variant">
+            <!-- Row 1: computer offline for 2 days -->
+            <li class="px-gutter-lg py-gutter-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md">
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface bg-light-surface-raised px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant">WKST-0194-ET</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Dawit Bekele&#39;s computer has been offline for 2 days.</span>
+              </div>
+              <div class="flex items-center gap-gutter-md shrink-0">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm bg-light-neutral-container text-light-on-neutral-container px-gutter-sm py-gutter-xs rounded-full inline-flex items-center gap-gutter-xs">
+                  <span class="w-2 h-2 rounded-full bg-light-neutral" aria-hidden="true"></span>
+                  Offline 2d
+                </span>
+                <a href="#people" class="font-label text-label-lg text-light-primary hover:text-light-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded px-gutter-xs">
+                  <span data-design-text-token="label-lg">View person</span>
+                </a>
+              </div>
+            </li>
+
+            <!-- Row 2: computer whose agent is out of date -->
+            <li class="px-gutter-lg py-gutter-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md">
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface bg-light-surface-raised px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant">WKST-0308-ET</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Selamawit Girma&#39;s computer is running an out-of-date agent (v1.4).</span>
+              </div>
+              <div class="flex items-center gap-gutter-md shrink-0">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm bg-light-warning-container text-light-on-warning-container px-gutter-sm py-gutter-xs rounded-full inline-flex items-center gap-gutter-xs">
+                  <span class="w-2 h-2 rounded-full bg-light-warning" aria-hidden="true"></span>
+                  Update needed
+                </span>
+                <a href="#people" class="font-label text-label-lg text-light-primary hover:text-light-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded px-gutter-xs">
+                  <span data-design-text-token="label-lg">Check device</span>
+                </a>
+              </div>
+            </li>
+
+            <!-- Row 3: block rule that closed apps 5 times today -->
+            <li class="px-gutter-lg py-gutter-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md">
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface bg-light-surface-raised px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant">steam.exe</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Block rule closed matching apps 5 times today.</span>
+              </div>
+              <div class="flex items-center gap-gutter-md shrink-0">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm bg-light-error-container text-light-on-error-container px-gutter-sm py-gutter-xs rounded-full inline-flex items-center gap-gutter-xs">
+                  <span class="w-2 h-2 rounded-full bg-light-error" aria-hidden="true"></span>
+                  Blocked 5×
+                </span>
+                <a href="#block-rules" class="font-label text-label-lg text-light-primary hover:text-light-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded px-gutter-xs">
+                  <span data-design-text-token="label-lg">Review rule</span>
+                </a>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+      </main>
+    </div>
+
+  </div>
+
+
+</body></html>

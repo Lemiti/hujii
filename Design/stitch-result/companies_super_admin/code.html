@@ -1,0 +1,473 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Companies — Platform Admin — Hujii</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-marigold': '#F2B441',
+        'chart-1': '#0E6070',
+        'chart-2': '#B7791F',
+        'chart-3': '#6B4E9B',
+        'chart-4': '#3F7D4A',
+        'chart-5': '#A84B6F',
+        'chart-6': '#768783',
+        'light-primary': '#0E6070',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-hover': '#0A4A57',
+        'light-primary-container': '#E0EEF0',
+        'light-on-primary-container': '#0E6070',
+        'light-background': '#F6F8F7',
+        'light-on-background': '#13201F',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#13201F',
+        'light-surface-raised': '#EBF0EF',
+        'light-on-surface-raised': '#13201F',
+        'light-on-surface-variant': '#4E605D',
+        'light-outline': '#768783',
+        'light-outline-variant': '#D7DFDD',
+        'light-success': '#2A7338',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#E6F2E8',
+        'light-on-success-container': '#2A7338',
+        'light-warning': '#8A5700',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FCF0D8',
+        'light-on-warning-container': '#8A5700',
+        'light-error': '#B3261E',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FBEAE9',
+        'light-on-error-container': '#B3261E',
+        'light-neutral': '#4E605D',
+        'light-on-neutral': '#FFFFFF',
+        'light-neutral-container': '#EBF0EF',
+        'light-on-neutral-container': '#4E605D',
+        'dark-primary': '#62C3D3',
+        'dark-on-primary': '#06272D',
+        'dark-primary-hover': '#72B5C7',
+        'dark-primary-container': '#003640',
+        'dark-on-primary-container': '#ABEDFF',
+        'dark-background': '#0F1414',
+        'dark-on-background': '#E8EFEE',
+        'dark-surface': '#161D1D',
+        'dark-on-surface': '#E8EFEE',
+        'dark-surface-raised': '#1F2828',
+        'dark-on-surface-raised': '#E8EFEE',
+        'dark-on-surface-variant': '#9BADAA',
+        'dark-outline': '#4E605D',
+        'dark-outline-variant': '#2C3737',
+        'dark-success': '#7BC886',
+        'dark-on-success': '#06272D',
+        'dark-warning': '#E9B657',
+        'dark-on-warning': '#281900',
+        'dark-error': '#F28D85',
+        'dark-on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '32px', letterSpacing: '1.5px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex bg-light-background text-light-on-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Fixed 240px Super-admin sidebar -->
+    <aside class="w-60 shrink-0 min-h-[1024px] bg-light-surface border-r border-light-outline-variant flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div>
+        <!-- Hujii wordmark -->
+        <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant">
+          <a href="Companies.html" class="inline-flex items-center gap-gutter-sm rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <span class="w-8 h-8 rounded bg-brand-marigold flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="2" y="3" width="14" height="12" rx="2" stroke="#13201F" stroke-width="1.75"></rect>
+                <path d="M5 7H13M5 11H10" stroke="#13201F" stroke-width="1.75" stroke-linecap="round"></path>
+              </svg>
+            </span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Hujii</span>
+          </a>
+        </div>
+
+        <!-- Super-admin navigation -->
+        <nav aria-label="Super admin" class="px-gutter-sm py-gutter-md flex flex-col gap-gutter-xs">
+          <a href="Companies.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">apartment</span>
+            <span data-design-text-token="label-lg">Companies</span>
+          </a>
+          <a href="#subscriptions" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-raised hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">credit_card</span>
+            <span data-design-text-token="label-lg">Subscriptions</span>
+          </a>
+          <a href="#audit-log" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-raised hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">history</span>
+            <span data-design-text-token="label-lg">Audit log</span>
+          </a>
+          <a href="#system-health" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-raised hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">monitor_heart</span>
+            <span data-design-text-token="label-lg">System health</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Platform admin footer -->
+      <div class="px-gutter-lg py-gutter-md border-t border-light-outline-variant flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">admin_panel_settings</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Platform admin</span>
+      </div>
+    </aside>
+
+    <!-- Main column -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Slim top bar -->
+      <header class="w-full bg-light-surface border-b border-light-outline-variant px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Companies</h1>
+
+        <span data-design-text-token="label-sm" class="font-label text-label-sm bg-light-success-container text-light-on-success-container px-gutter-sm py-gutter-xs rounded-full inline-flex items-center gap-gutter-xs">
+          <span class="w-2 h-2 rounded-full bg-light-success" aria-hidden="true"></span>
+          Connected
+        </span>
+      </header>
+
+      <!-- Main content (max 1200px) -->
+      <main class="flex-1 w-full max-w-6xl mx-auto px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
+
+        <!-- Stat tiles -->
+        <section aria-label="Platform totals" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+          <div class="bg-light-surface border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-xs">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Total companies</span>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">42</span>
+          </div>
+          <div class="bg-light-surface border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-xs">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Active subscriptions</span>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-success tabular-nums">31</span>
+          </div>
+          <div class="bg-light-surface border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-xs">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Trialing</span>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-warning tabular-nums">8</span>
+          </div>
+          <div class="bg-light-surface border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-xs">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Suspended</span>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-error tabular-nums">3</span>
+          </div>
+        </section>
+
+        <!-- Search & filter chips -->
+        <section aria-label="Search and filter companies" class="flex flex-col md:flex-row md:items-center md:justify-between gap-gutter-md">
+          <div class="relative w-full md:w-80">
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input id="company-search" type="search" aria-label="Search companies" placeholder="Search companies" class="w-full rounded border border-light-outline bg-light-surface pl-10 pr-gutter-md py-gutter-sm text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-light-primary focus:outline-none">
+          </div>
+
+          <div role="group" aria-label="Filter by status" class="flex flex-wrap items-center gap-gutter-sm">
+            <button type="button" data-status-filter="all" aria-pressed="true" class="px-gutter-md py-gutter-xs rounded-full border border-light-primary bg-light-primary-container text-light-on-primary-container font-label text-label-sm transition-colors duration-state-change">All</button>
+            <button type="button" data-status-filter="trial" aria-pressed="false" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface-variant hover:bg-light-surface-raised font-label text-label-sm transition-colors duration-state-change">Trial</button>
+            <button type="button" data-status-filter="active" aria-pressed="false" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface-variant hover:bg-light-surface-raised font-label text-label-sm transition-colors duration-state-change">Active</button>
+            <button type="button" data-status-filter="suspended" aria-pressed="false" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface-variant hover:bg-light-surface-raised font-label text-label-sm transition-colors duration-state-change">Suspended</button>
+          </div>
+        </section>
+
+        <!-- Companies table -->
+        <section aria-label="Companies list" class="bg-light-surface border border-light-outline-variant rounded-md overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-raised border-b border-light-outline-variant">
+                <tr>
+                  <th scope="col" class="px-gutter-lg py-gutter-sm font-label text-label-sm text-light-on-surface-variant">Company</th>
+                  <th scope="col" class="px-gutter-lg py-gutter-sm font-label text-label-sm text-light-on-surface-variant">Plan</th>
+                  <th scope="col" class="px-gutter-lg py-gutter-sm font-label text-label-sm text-light-on-surface-variant">Seats used</th>
+                  <th scope="col" class="px-gutter-lg py-gutter-sm font-label text-label-sm text-light-on-surface-variant">Status</th>
+                  <th scope="col" class="px-gutter-lg py-gutter-sm font-label text-label-sm text-light-on-surface-variant">Signed up</th>
+                  <th scope="col" class="px-gutter-lg py-gutter-sm font-label text-label-sm text-light-on-surface-variant">Last activity</th>
+                  <th scope="col" class="px-gutter-lg py-gutter-sm font-label text-label-sm text-light-on-surface-variant text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="companies-tbody" class="divide-y divide-light-outline-variant">
+                <!-- Row 1: Acme Logistics (Active) -->
+                <tr data-status="active" class="hover:bg-light-surface-raised transition-colors duration-state-change">
+                  <td class="px-gutter-lg py-gutter-md">
+                    <a href="CompanyDetail.html" class="font-label text-label-lg text-light-on-surface hover:text-light-primary">Acme Logistics</a>
+                  </td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface">Business</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface-variant tabular-nums">18 / 24</td>
+                  <td class="px-gutter-lg py-gutter-md">
+                    <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm">
+                      <span class="w-1.5 h-1.5 rounded-full bg-light-success" aria-hidden="true"></span>
+                      Active
+                    </span>
+                  </td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface-variant tabular-nums">Aug 14, 2026</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface-variant">Just now</td>
+                  <td class="px-gutter-lg py-gutter-md text-right relative">
+                    <button type="button" aria-label="Actions for Acme Logistics" class="row-menu-btn inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant hover:bg-light-surface-raised hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_horiz</span>
+                    </button>
+                    <div hidden class="row-menu absolute right-6 top-11 z-20 w-40 bg-light-surface border border-light-outline-variant rounded py-gutter-xs text-left">
+                      <a href="CompanyDetail.html" class="block px-gutter-md py-gutter-xs font-body text-body-sm text-light-on-surface hover:bg-light-surface-raised">View details</a>
+                      <button type="button" class="w-full text-left px-gutter-md py-gutter-xs font-body text-body-sm text-light-error hover:bg-light-error-container">Suspend</button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 2: Addis Freight PLC (Active) -->
+                <tr data-status="active" class="hover:bg-light-surface-raised transition-colors duration-state-change">
+                  <td class="px-gutter-lg py-gutter-md">
+                    <a href="CompanyDetail.html" class="font-label text-label-lg text-light-on-surface hover:text-light-primary">Addis Freight PLC</a>
+                  </td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface">Enterprise</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface-variant tabular-nums">62 / 75</td>
+                  <td class="px-gutter-lg py-gutter-md">
+                    <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm">
+                      <span class="w-1.5 h-1.5 rounded-full bg-light-success" aria-hidden="true"></span>
+                      Active
+                    </span>
+                  </td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface-variant tabular-nums">Jul 03, 2026</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface-variant">3 min ago</td>
+                  <td class="px-gutter-lg py-gutter-md text-right relative">
+                    <button type="button" aria-label="Actions for Addis Freight PLC" class="row-menu-btn inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant hover:bg-light-surface-raised hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_horiz</span>
+                    </button>
+                    <div hidden class="row-menu absolute right-6 top-11 z-20 w-40 bg-light-surface border border-light-outline-variant rounded py-gutter-xs text-left">
+                      <a href="CompanyDetail.html" class="block px-gutter-md py-gutter-xs font-body text-body-sm text-light-on-surface hover:bg-light-surface-raised">View details</a>
+                      <button type="button" class="w-full text-left px-gutter-md py-gutter-xs font-body text-body-sm text-light-error hover:bg-light-error-container">Suspend</button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 3: Habesha Retail Group (Trial) -->
+                <tr data-status="trial" class="hover:bg-light-surface-raised transition-colors duration-state-change">
+                  <td class="px-gutter-lg py-gutter-md">
+                    <a href="CompanyDetail.html" class="font-label text-label-lg text-light-on-surface hover:text-light-primary">Habesha Retail Group</a>
+                  </td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface">Business</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface-variant tabular-nums">7 / 10</td>
+                  <td class="px-gutter-lg py-gutter-md">
+                    <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-warning-container text-light-on-warning-container font-label text-label-sm">
+                      <span class="w-1.5 h-1.5 rounded-full bg-light-warning" aria-hidden="true"></span>
+                      Trial
+                    </span>
+                  </td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface-variant tabular-nums">Dec 21, 2026</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface-variant">12 min ago</td>
+                  <td class="px-gutter-lg py-gutter-md text-right relative">
+                    <button type="button" aria-label="Actions for Habesha Retail Group" class="row-menu-btn inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant hover:bg-light-surface-raised hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_horiz</span>
+                    </button>
+                    <div hidden class="row-menu absolute right-6 top-11 z-20 w-40 bg-light-surface border border-light-outline-variant rounded py-gutter-xs text-left">
+                      <a href="CompanyDetail.html" class="block px-gutter-md py-gutter-xs font-body text-body-sm text-light-on-surface hover:bg-light-surface-raised">View details</a>
+                      <button type="button" class="w-full text-left px-gutter-md py-gutter-xs font-body text-body-sm text-light-error hover:bg-light-error-container">Suspend</button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 4: Rift Valley Microfinance (Active) -->
+                <tr data-status="active" class="hover:bg-light-surface-raised transition-colors duration-state-change">
+                  <td class="px-gutter-lg py-gutter-md">
+                    <a href="CompanyDetail.html" class="font-label text-label-lg text-light-on-surface hover:text-light-primary">Rift Valley Microfinance</a>
+                  </td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface">Starter</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface-variant tabular-nums">9 / 10</td>
+                  <td class="px-gutter-lg py-gutter-md">
+                    <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm">
+                      <span class="w-1.5 h-1.5 rounded-full bg-light-success" aria-hidden="true"></span>
+                      Active
+                    </span>
+                  </td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface-variant tabular-nums">Oct 09, 2026</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface-variant">1 hour ago</td>
+                  <td class="px-gutter-lg py-gutter-md text-right relative">
+                    <button type="button" aria-label="Actions for Rift Valley Microfinance" class="row-menu-btn inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant hover:bg-light-surface-raised hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_horiz</span>
+                    </button>
+                    <div hidden class="row-menu absolute right-6 top-11 z-20 w-40 bg-light-surface border border-light-outline-variant rounded py-gutter-xs text-left">
+                      <a href="CompanyDetail.html" class="block px-gutter-md py-gutter-xs font-body text-body-sm text-light-on-surface hover:bg-light-surface-raised">View details</a>
+                      <button type="button" class="w-full text-left px-gutter-md py-gutter-xs font-body text-body-sm text-light-error hover:bg-light-error-container">Suspend</button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 5: Zemen Engineering (Trial) -->
+                <tr data-status="trial" class="hover:bg-light-surface-raised transition-colors duration-state-change">
+                  <td class="px-gutter-lg py-gutter-md">
+                    <a href="CompanyDetail.html" class="font-label text-label-lg text-light-on-surface hover:text-light-primary">Zemen Engineering</a>
+                  </td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface">Starter</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface-variant tabular-nums">4 / 5</td>
+                  <td class="px-gutter-lg py-gutter-md">
+                    <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-warning-container text-light-on-warning-container font-label text-label-sm">
+                      <span class="w-1.5 h-1.5 rounded-full bg-light-warning" aria-hidden="true"></span>
+                      Trial
+                    </span>
+                  </td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface-variant tabular-nums">Dec 25, 2026</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface-variant">2 hours ago</td>
+                  <td class="px-gutter-lg py-gutter-md text-right relative">
+                    <button type="button" aria-label="Actions for Zemen Engineering" class="row-menu-btn inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant hover:bg-light-surface-raised hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_horiz</span>
+                    </button>
+                    <div hidden class="row-menu absolute right-6 top-11 z-20 w-40 bg-light-surface border border-light-outline-variant rounded py-gutter-xs text-left">
+                      <a href="CompanyDetail.html" class="block px-gutter-md py-gutter-xs font-body text-body-sm text-light-on-surface hover:bg-light-surface-raised">View details</a>
+                      <button type="button" class="w-full text-left px-gutter-md py-gutter-xs font-body text-body-sm text-light-error hover:bg-light-error-container">Suspend</button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 6: Nile Export Co. (Suspended) -->
+                <tr data-status="suspended" class="hover:bg-light-surface-raised transition-colors duration-state-change">
+                  <td class="px-gutter-lg py-gutter-md">
+                    <a href="CompanyDetail.html" class="font-label text-label-lg text-light-on-surface hover:text-light-primary">Nile Export Co.</a>
+                  </td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface">Business</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface-variant tabular-nums">12 / 15</td>
+                  <td class="px-gutter-lg py-gutter-md">
+                    <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm">
+                      <span class="w-1.5 h-1.5 rounded-full bg-light-error" aria-hidden="true"></span>
+                      Suspended
+                    </span>
+                  </td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface-variant tabular-nums">Sep 18, 2026</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface-variant">6 days ago</td>
+                  <td class="px-gutter-lg py-gutter-md text-right relative">
+                    <button type="button" aria-label="Actions for Nile Export Co." class="row-menu-btn inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant hover:bg-light-surface-raised hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_horiz</span>
+                    </button>
+                    <div hidden class="row-menu absolute right-6 top-11 z-20 w-40 bg-light-surface border border-light-outline-variant rounded py-gutter-xs text-left">
+                      <a href="CompanyDetail.html" class="block px-gutter-md py-gutter-xs font-body text-body-sm text-light-on-surface hover:bg-light-surface-raised">View details</a>
+                      <button type="button" class="w-full text-left px-gutter-md py-gutter-xs font-body text-body-sm text-light-primary hover:bg-light-primary-container">Reactivate</button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const search = document.getElementById('company-search');
+      const chips = Array.from(document.querySelectorAll('[data-status-filter]'));
+      const rows = Array.from(document.querySelectorAll('#companies-tbody tr'));
+      let activeFilter = 'all';
+
+      function applyFilters() {
+        const q = (search && search.value || '').trim().toLowerCase();
+        rows.forEach((row) => {
+          const matchesStatus = activeFilter === 'all' || row.dataset.status === activeFilter;
+          const matchesQuery = !q || row.textContent.toLowerCase().includes(q);
+          row.hidden = !(matchesStatus && matchesQuery);
+        });
+      }
+
+      if (search) search.addEventListener('input', applyFilters);
+
+      chips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          activeFilter = chip.dataset.statusFilter;
+          chips.forEach((c) => {
+            const active = c === chip;
+            c.setAttribute('aria-pressed', String(active));
+            c.className = active
+              ? 'px-gutter-md py-gutter-xs rounded-full border border-light-primary bg-light-primary-container text-light-on-primary-container font-label text-label-sm transition-colors duration-state-change'
+              : 'px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface-variant hover:bg-light-surface-raised font-label text-label-sm transition-colors duration-state-change';
+          });
+          applyFilters();
+        });
+      });
+
+      document.querySelectorAll('.row-menu-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const menu = btn.nextElementSibling;
+          const isHidden = menu.hidden;
+          document.querySelectorAll('.row-menu').forEach((m) => { m.hidden = true; });
+          menu.hidden = !isHidden;
+        });
+      });
+
+      document.addEventListener('click', () => {
+        document.querySelectorAll('.row-menu').forEach((m) => { m.hidden = true; });
+      });
+    })();
+  </script>
+
+
+</body></html>

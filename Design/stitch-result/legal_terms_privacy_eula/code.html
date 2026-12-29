@@ -1,0 +1,402 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Legal — Hujii</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-marigold': '#F2B441',
+        'chart-1': '#0E6070',
+        'chart-2': '#B7791F',
+        'chart-3': '#6B4E9B',
+        'chart-4': '#3F7D4A',
+        'chart-5': '#A84B6F',
+        'chart-6': '#768783',
+        'light-primary': '#0E6070',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-hover': '#0A4A57',
+        'light-primary-container': '#E0EEF0',
+        'light-on-primary-container': '#0E6070',
+        'light-background': '#F6F8F7',
+        'light-on-background': '#13201F',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#13201F',
+        'light-surface-raised': '#EBF0EF',
+        'light-on-surface-raised': '#13201F',
+        'light-on-surface-variant': '#4E605D',
+        'light-outline': '#768783',
+        'light-outline-variant': '#D7DFDD',
+        'light-success': '#2A7338',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#E6F2E8',
+        'light-on-success-container': '#2A7338',
+        'light-warning': '#8A5700',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FCF0D8',
+        'light-on-warning-container': '#8A5700',
+        'light-error': '#B3261E',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FBEAE9',
+        'light-on-error-container': '#B3261E',
+        'light-neutral': '#4E605D',
+        'light-on-neutral': '#FFFFFF',
+        'light-neutral-container': '#EBF0EF',
+        'light-on-neutral-container': '#4E605D',
+        'dark-primary': '#62C3D3',
+        'dark-on-primary': '#06272D',
+        'dark-primary-hover': '#72B5C7',
+        'dark-primary-container': '#003640',
+        'dark-on-primary-container': '#ABEDFF',
+        'dark-background': '#0F1414',
+        'dark-on-background': '#E8EFEE',
+        'dark-surface': '#161D1D',
+        'dark-on-surface': '#E8EFEE',
+        'dark-surface-raised': '#1F2828',
+        'dark-on-surface-raised': '#E8EFEE',
+        'dark-on-surface-variant': '#9BADAA',
+        'dark-outline': '#4E605D',
+        'dark-outline-variant': '#2C3737',
+        'dark-success': '#7BC886',
+        'dark-on-success': '#06272D',
+        'dark-warning': '#E9B657',
+        'dark-on-warning': '#281900',
+        'dark-error': '#F28D85',
+        'dark-on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '32px', letterSpacing: '1.5px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-light-background text-light-on-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top navigation bar (no sidebar) -->
+    <header class="w-full bg-light-surface border-b border-light-outline-variant">
+      <div class="max-w-6xl mx-auto px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+        <a href="../landing-page/LandingPage.html" class="inline-flex items-center gap-gutter-sm rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+          <span class="w-8 h-8 rounded bg-brand-marigold flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2" y="3" width="14" height="12" rx="2" stroke="#13201F" stroke-width="1.75"></rect>
+              <path d="M5 7H13M5 11H10" stroke="#13201F" stroke-width="1.75" stroke-linecap="round"></path>
+            </svg>
+          </span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Hujii</span>
+        </a>
+
+        <nav aria-label="Primary" class="flex items-center gap-gutter-lg">
+          <a href="../pricing/Pricing.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 rounded px-gutter-xs py-gutter-xs transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Pricing</span>
+          </a>
+          <a href="#login" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 rounded px-gutter-xs py-gutter-xs transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Log in</span>
+          </a>
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg" class="text-label-lg font-label">Start free trial</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <div class="max-w-6xl mx-auto px-page-margin py-section">
+
+        <!-- Page title & last-updated date -->
+        <div class="flex flex-col gap-gutter-xs mb-gutter-lg">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Legal agreements</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Last updated: December 28, 2026</p>
+        </div>
+
+        <!-- Three tabs at the top -->
+        <div role="tablist" aria-label="Legal documents" class="flex flex-wrap items-center gap-gutter-sm border-b border-light-outline-variant mb-gutter-xl">
+          <button role="tab" id="tab-tos" aria-selected="false" aria-controls="panel-tos" data-tab-target="tos" type="button" class="px-gutter-md py-gutter-sm font-label text-label-lg border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Terms of Service</span>
+          </button>
+          <button role="tab" id="tab-privacy" aria-selected="false" aria-controls="panel-privacy" data-tab-target="privacy" type="button" class="px-gutter-md py-gutter-sm font-label text-label-lg border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Privacy Policy</span>
+          </button>
+          <button role="tab" id="tab-eula" aria-selected="true" aria-controls="panel-eula" data-tab-target="eula" type="button" class="px-gutter-md py-gutter-sm font-label text-label-lg border-b-2 border-light-primary text-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">End User License Agreement</span>
+          </button>
+        </div>
+
+        <!-- Two-column layout: max 760px long-form text on left, sticky mini TOC on right -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+          <!-- Left column: plain long-form text (max-w-3xl ~ 760px) -->
+          <div class="lg:col-span-8 max-w-3xl">
+
+            <!-- TAB 1: Terms of Service -->
+            <div id="panel-tos" role="tabpanel" aria-labelledby="tab-tos" hidden class="flex flex-col gap-gutter-xl">
+              <section id="tos-accounts" class="flex flex-col gap-gutter-sm">
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">1. Company accounts and authority</h2>
+                <p data-design-text-token="body-md" class="font-body text-body-md leading-relaxed text-light-on-surface text-pretty">
+                  Hujii is a multi-tenant management console provided to businesses and organisations. By creating a company account, you confirm that you are an authorised representative of that company and have authority to enrol company-owned computers and manage user access.
+                </p>
+              </section>
+
+              <section id="tos-billing" class="flex flex-col gap-gutter-sm">
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">2. Subscriptions and billing</h2>
+                <p data-design-text-token="body-md" class="font-body text-body-md leading-relaxed text-light-on-surface text-pretty">
+                  Subscriptions are billed monthly on a per-seat basis via Chapa or SantimPay in ETB or USD. You may add or remove seats at any time. If a monthly payment is overdue, screenshot capture and new device enrolments are paused until the balance is settled, while existing records remain accessible for export.
+                </p>
+              </section>
+
+              <section id="tos-acceptable-use" class="flex flex-col gap-gutter-sm">
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">3. Acceptable use</h2>
+                <p data-design-text-token="body-md" class="font-body text-body-md leading-relaxed text-light-on-surface text-pretty">
+                  You may only install the Hujii agent on computers owned or leased by your company. You must not deploy the agent on personal devices without explicit written ownership or consent, and you must comply with all applicable labour and privacy laws in your jurisdiction.
+                </p>
+              </section>
+
+              <section id="tos-termination" class="flex flex-col gap-gutter-sm">
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">4. Suspension and termination</h2>
+                <p data-design-text-token="body-md" class="font-body text-body-md leading-relaxed text-light-on-surface text-pretty">
+                  You may revoke individual devices or close your company account at any time from Settings. Upon account closure, all enrolled agents stop reporting and stored activity records and screenshots are permanently deleted according to your retention schedule.
+                </p>
+              </section>
+            </div>
+
+            <!-- TAB 2: Privacy Policy -->
+            <div id="panel-privacy" role="tabpanel" aria-labelledby="tab-privacy" hidden class="flex flex-col gap-gutter-xl">
+              <section id="privacy-collected" class="flex flex-col gap-gutter-sm">
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">1. Information Hujii collects</h2>
+                <p data-design-text-token="body-md" class="font-body text-body-md leading-relaxed text-light-on-surface text-pretty">
+                  For manager accounts, we collect your name, work email address, company name, and billing contact details. From enrolled company computers, the Hujii agent collects the active application name, foreground window title, periodic or on-demand screenshots, active/idle duration, and aggregate keystroke and click counts.
+                </p>
+              </section>
+
+              <section id="privacy-not-collected" class="flex flex-col gap-gutter-sm">
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">2. What Hujii never collects</h2>
+                <p data-design-text-token="body-md" class="font-body text-body-md leading-relaxed text-light-on-surface text-pretty">
+                  Hujii counts keystrokes and mouse clicks solely to determine active versus idle time. It never logs, stores, or transmits the characters typed, passwords, clipboard contents, or microphone and camera feeds.
+                </p>
+              </section>
+
+              <section id="privacy-retention" class="flex flex-col gap-gutter-sm">
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">3. Data retention and isolation</h2>
+                <p data-design-text-token="body-md" class="font-body text-body-md leading-relaxed text-light-on-surface text-pretty">
+                  Each company&#39;s data is strictly isolated in its own tenant workspace. Company managers choose a retention period of 30, 60, or 90 days in Settings; records and screenshots older than the selected window are automatically and permanently deleted.
+                </p>
+              </section>
+
+              <section id="privacy-contact" class="flex flex-col gap-gutter-sm">
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">4. Requests and support</h2>
+                <p data-design-text-token="body-md" class="font-body text-body-md leading-relaxed text-light-on-surface text-pretty">
+                  Employees with questions about workplace monitoring should contact their employer&#39;s human resources or management team, who act as the data controller for their company&#39;s Hujii workspace.
+                </p>
+              </section>
+            </div>
+
+            <!-- TAB 3: End User License Agreement (default active) -->
+            <div id="panel-eula" role="tabpanel" aria-labelledby="tab-eula" class="flex flex-col gap-gutter-xl">
+              <section id="eula-license" class="flex flex-col gap-gutter-sm">
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">1. License grant</h2>
+                <p data-design-text-token="body-md" class="font-body text-body-md leading-relaxed text-light-on-surface text-pretty">
+                  Subject to an active subscription, Hujii grants your organisation a non-exclusive, non-transferable license to install and run the Hujii desktop agent on company-owned computers up to your purchased seat limit, and to access the Hujii web console for authorised managers.
+                </p>
+              </section>
+
+              <section id="eula-monitoring" class="flex flex-col gap-gutter-md bg-light-surface border border-light-outline-variant rounded-md p-gutter-lg">
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">2. Employee monitoring</h2>
+                <p data-design-text-token="body-md" class="font-body text-body-md leading-relaxed text-light-on-surface text-pretty">
+                  Hujii is installed on company-owned computers at the direction of the employer. It records the active application and window title, periodic screenshots, idle/active time and keystroke/click counts (never keystroke content).
+                </p>
+                <p data-design-text-token="body-md" class="font-body text-body-md leading-relaxed text-light-on-surface text-pretty">
+                  The Hujii agent does not display any interface to the person using the computer. The employer is solely responsible for disclosing this monitoring to its employees, including in the employment contract.
+                </p>
+              </section>
+
+              <section id="eula-equipment" class="flex flex-col gap-gutter-sm">
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">3. Company-owned equipment and enrolment</h2>
+                <p data-design-text-token="body-md" class="font-body text-body-md leading-relaxed text-light-on-surface text-pretty">
+                  Each computer is enrolled once using a short-lived enrolment code generated by an authorised manager. You may revoke a device&#39;s access at any time from the person&#39;s detail page in the console, which immediately stops further reporting from that computer.
+                </p>
+              </section>
+
+              <section id="eula-restrictions" class="flex flex-col gap-gutter-sm">
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">4. Restrictions and block rules</h2>
+                <p data-design-text-token="body-md" class="font-body text-body-md leading-relaxed text-light-on-surface text-pretty">
+                  When a manager enables an application block rule, matching windows are force-closed on enrolled company computers and unsaved work in those applications may be lost. Managers are responsible for reviewing block patterns carefully before applying them company-wide.
+                </p>
+              </section>
+
+              <section id="eula-liability" class="flex flex-col gap-gutter-sm">
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">5. Limitation of liability</h2>
+                <p data-design-text-token="body-md" class="font-body text-body-md leading-relaxed text-light-on-surface text-pretty">
+                  Hujii is provided as a management and operational reporting tool. To the maximum extent permitted by law, Hujii is not liable for employment decisions, lost unsaved work resulting from company-configured block rules, or an employer&#39;s failure to provide required workplace disclosures.
+                </p>
+              </section>
+            </div>
+
+          </div>
+
+          <!-- Right column: sticky mini table-of-contents -->
+          <aside aria-label="Table of contents" class="lg:col-span-4 lg:sticky lg:top-8 bg-light-surface border border-light-outline-variant rounded-md p-gutter-md">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant mb-gutter-sm">On this page</h2>
+
+            <nav id="toc-tos" hidden aria-label="Terms of Service sections" class="flex flex-col gap-gutter-xs">
+              <a href="#tos-accounts" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary py-gutter-xs transition-colors duration-state-change">1. Company accounts and authority</a>
+              <a href="#tos-billing" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary py-gutter-xs transition-colors duration-state-change">2. Subscriptions and billing</a>
+              <a href="#tos-acceptable-use" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary py-gutter-xs transition-colors duration-state-change">3. Acceptable use</a>
+              <a href="#tos-termination" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary py-gutter-xs transition-colors duration-state-change">4. Suspension and termination</a>
+            </nav>
+
+            <nav id="toc-privacy" hidden aria-label="Privacy Policy sections" class="flex flex-col gap-gutter-xs">
+              <a href="#privacy-collected" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary py-gutter-xs transition-colors duration-state-change">1. Information Hujii collects</a>
+              <a href="#privacy-not-collected" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary py-gutter-xs transition-colors duration-state-change">2. What Hujii never collects</a>
+              <a href="#privacy-retention" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary py-gutter-xs transition-colors duration-state-change">3. Data retention and isolation</a>
+              <a href="#privacy-contact" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary py-gutter-xs transition-colors duration-state-change">4. Requests and support</a>
+            </nav>
+
+            <nav id="toc-eula" aria-label="EULA sections" class="flex flex-col gap-gutter-xs">
+              <a href="#eula-license" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary py-gutter-xs transition-colors duration-state-change">1. License grant</a>
+              <a href="#eula-monitoring" class="font-body text-body-sm text-light-primary font-medium py-gutter-xs transition-colors duration-state-change">2. Employee monitoring</a>
+              <a href="#eula-equipment" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary py-gutter-xs transition-colors duration-state-change">3. Company-owned equipment</a>
+              <a href="#eula-restrictions" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary py-gutter-xs transition-colors duration-state-change">4. Restrictions and block rules</a>
+              <a href="#eula-liability" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary py-gutter-xs transition-colors duration-state-change">5. Limitation of liability</a>
+            </nav>
+          </aside>
+
+        </div>
+      </div>
+    </main>
+
+    <!-- Closing legal band -->
+    <footer class="w-full bg-light-surface-raised border-t border-light-outline-variant mt-auto">
+      <div class="max-w-6xl mx-auto px-page-margin py-gutter-xl flex flex-col md:flex-row md:items-center md:justify-between gap-gutter-md">
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant max-w-2xl text-pretty">
+          Hujii is for employers monitoring company-owned equipment. Employee monitoring must be disclosed in your employment agreement; see our EULA.
+        </p>
+        <a href="#panel-eula" class="font-label text-label-lg text-light-primary hover:text-light-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 rounded px-gutter-xs py-gutter-xs transition-colors duration-state-change ease-state-change shrink-0">
+          <span data-design-text-token="label-lg">Terms of Service · Privacy Policy · EULA</span>
+        </a>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var tabs = document.querySelectorAll('[role="tab"][data-tab-target]');
+      var keys = ['tos', 'privacy', 'eula'];
+
+      function activateTab(target) {
+        tabs.forEach(function (tab) {
+          var isSelected = tab.getAttribute('data-tab-target') === target;
+          tab.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+          if (isSelected) {
+            tab.classList.add('border-light-primary', 'text-light-primary');
+            tab.classList.remove('border-transparent', 'text-light-on-surface-variant');
+          } else {
+            tab.classList.remove('border-light-primary', 'text-light-primary');
+            tab.classList.add('border-transparent', 'text-light-on-surface-variant');
+          }
+        });
+
+        keys.forEach(function (key) {
+          var panel = document.getElementById('panel-' + key);
+          var toc = document.getElementById('toc-' + key);
+          if (panel) {
+            if (key === target) {
+              panel.removeAttribute('hidden');
+            } else {
+              panel.setAttribute('hidden', '');
+            }
+          }
+          if (toc) {
+            if (key === target) {
+              toc.removeAttribute('hidden');
+            } else {
+              toc.setAttribute('hidden', '');
+            }
+          }
+        });
+      }
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          activateTab(tab.getAttribute('data-tab-target'));
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

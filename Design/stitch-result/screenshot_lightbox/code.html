@@ -1,0 +1,256 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Screenshot Lightbox — Amara Tesfaye — Hujii</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-marigold': '#F2B441',
+        'chart-1': '#0E6070',
+        'chart-2': '#B7791F',
+        'chart-3': '#6B4E9B',
+        'chart-4': '#3F7D4A',
+        'chart-5': '#A84B6F',
+        'chart-6': '#768783',
+        'light-primary': '#0E6070',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-hover': '#0A4A57',
+        'light-primary-container': '#E0EEF0',
+        'light-on-primary-container': '#0E6070',
+        'light-background': '#F6F8F7',
+        'light-on-background': '#13201F',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#13201F',
+        'light-surface-raised': '#EBF0EF',
+        'light-on-surface-raised': '#13201F',
+        'light-on-surface-variant': '#4E605D',
+        'light-outline': '#768783',
+        'light-outline-variant': '#D7DFDD',
+        'light-success': '#2A7338',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#E6F2E8',
+        'light-on-success-container': '#2A7338',
+        'light-warning': '#8A5700',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FCF0D8',
+        'light-on-warning-container': '#8A5700',
+        'light-error': '#B3261E',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FBEAE9',
+        'light-on-error-container': '#B3261E',
+        'light-neutral': '#4E605D',
+        'light-on-neutral': '#FFFFFF',
+        'light-neutral-container': '#EBF0EF',
+        'light-on-neutral-container': '#4E605D',
+        'dark-primary': '#62C3D3',
+        'dark-on-primary': '#06272D',
+        'dark-primary-hover': '#72B5C7',
+        'dark-primary-container': '#003640',
+        'dark-on-primary-container': '#ABEDFF',
+        'dark-background': '#0F1414',
+        'dark-on-background': '#E8EFEE',
+        'dark-surface': '#161D1D',
+        'dark-on-surface': '#E8EFEE',
+        'dark-surface-raised': '#1F2828',
+        'dark-on-surface-raised': '#E8EFEE',
+        'dark-on-surface-variant': '#9BADAA',
+        'dark-outline': '#4E605D',
+        'dark-outline-variant': '#2C3737',
+        'dark-success': '#7BC886',
+        'dark-on-success': '#06272D',
+        'dark-warning': '#E9B657',
+        'dark-on-warning': '#281900',
+        'dark-error': '#F28D85',
+        'dark-on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '32px', letterSpacing: '1.5px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[1024px] bg-light-on-surface text-light-surface flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Lightbox top bar: timestamp, app name, capture tag, close button -->
+    <header class="w-full bg-dark-surface border-b border-dark-outline-variant px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+      <div class="flex flex-wrap items-center gap-gutter-md">
+        <span id="lb-time" data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface tabular-nums">16:45 — Dec 28, 2026</span>
+        <span id="lb-app" data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface-variant bg-dark-surface-raised px-gutter-sm py-gutter-xs rounded-sm border border-dark-outline-variant">WINWORD.EXE — Q4_Logistics_Summary_2026.docx</span>
+        <span id="lb-tag" data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container">On demand</span>
+      </div>
+
+      <a href="PersonDetailScreenshots.html" aria-label="Close lightbox" class="inline-flex items-center justify-center w-9 h-9 rounded bg-dark-surface-raised text-dark-on-surface border border-dark-outline-variant hover:border-dark-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+      </a>
+    </header>
+
+    <!-- Main lightbox stage with left/right arrows and full-size screenshot -->
+    <main class="flex-1 flex items-center justify-between gap-gutter-lg px-gutter-lg py-gutter-xl max-w-6xl w-full mx-auto">
+
+      <!-- Left arrow -->
+      <button id="lb-prev" type="button" aria-label="Previous screenshot" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-dark-surface-raised text-dark-on-surface border border-dark-outline-variant hover:border-dark-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary transition-colors duration-state-change shrink-0">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">chevron_left</span>
+      </button>
+
+      <!-- Full-size screenshot frame -->
+      <figure class="flex-1 max-w-4xl bg-light-surface border border-dark-outline-variant rounded-md overflow-hidden flex flex-col">
+        <!-- Simulated desktop window titlebar -->
+        <div class="bg-light-surface-raised border-b border-light-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-2.5 h-2.5 rounded-full bg-light-outline-variant"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-light-outline-variant"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-light-outline-variant"></span>
+            <span id="lb-window-title" class="font-body text-body-sm text-light-on-surface-variant ml-gutter-sm">Q4_Logistics_Summary_2026.docx - Microsoft Word</span>
+          </div>
+          <span class="font-mono text-label-sm text-light-on-surface-variant">WKST-0412-ET · 1920×1080</span>
+        </div>
+
+        <!-- Simulated document/app canvas -->
+        <div class="aspect-video bg-light-background p-gutter-xl flex items-center justify-center">
+          <div class="w-full max-w-2xl h-full bg-light-surface border border-light-outline-variant rounded-sm p-gutter-lg flex flex-col gap-gutter-md">
+            <h2 id="lb-doc-heading" class="font-headline text-headline-md text-light-on-surface">Q4 Logistics Operations Summary — Addis Ababa &amp; Djibouti Corridor</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">
+              Total fleet dispatches increased by 14% across November and December. Average customs clearance turnaround improved from 18 hours to 13.5 hours following pre-manifest verification.
+            </p>
+            <div class="grid grid-cols-3 gap-gutter-md pt-gutter-sm">
+              <div class="bg-light-surface-raised border border-light-outline-variant rounded-sm p-gutter-sm flex flex-col">
+                <span class="font-label text-label-sm text-light-on-surface-variant">Completed trips</span>
+                <span class="font-headline text-headline-md text-light-on-surface tabular-nums">142</span>
+              </div>
+              <div class="bg-light-surface-raised border border-light-outline-variant rounded-sm p-gutter-sm flex flex-col">
+                <span class="font-label text-label-sm text-light-on-surface-variant">On-time rate</span>
+                <span class="font-headline text-headline-md text-light-on-surface tabular-nums">94.2%</span>
+              </div>
+              <div class="bg-light-surface-raised border border-light-outline-variant rounded-sm p-gutter-sm flex flex-col">
+                <span class="font-label text-label-sm text-light-on-surface-variant">Open manifests</span>
+                <span class="font-headline text-headline-md text-light-on-surface tabular-nums">9</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+
+      <!-- Right arrow -->
+      <button id="lb-next" type="button" aria-label="Next screenshot" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-dark-surface-raised text-dark-on-surface border border-dark-outline-variant hover:border-dark-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary transition-colors duration-state-change shrink-0">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">chevron_right</span>
+      </button>
+
+    </main>
+
+    <!-- Footer counter -->
+    <footer class="px-gutter-lg py-gutter-md border-t border-dark-outline-variant flex items-center justify-center">
+      <span id="lb-counter" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant tabular-nums">Screenshot 1 of 6 · Amara Tesfaye</span>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var shots = [
+        { time: '16:45 — Dec 28, 2026', app: 'WINWORD.EXE — Q4_Logistics_Summary_2026.docx', tag: 'On demand', title: 'Q4_Logistics_Summary_2026.docx - Microsoft Word', heading: 'Q4 Logistics Operations Summary — Addis Ababa & Djibouti Corridor' },
+        { time: '16:30 — Dec 28, 2026', app: 'chrome.exe — Customs Clearance Portal', tag: 'Interval', title: 'Customs Clearance Portal — Manifest #8412 - Google Chrome', heading: 'Customs Clearance Portal — Manifest #8412' },
+        { time: '15:52 — Dec 28, 2026', app: 'discord.exe — Block event', tag: 'Block event', title: 'Blocked application event', heading: 'Application closed by company block rule (discord.exe)' },
+        { time: '14:30 — Dec 28, 2026', app: 'EXCEL.EXE — Fleet_Fuel_Costs_December.xlsx', tag: 'Interval', title: 'Fleet_Fuel_Costs_December.xlsx - Microsoft Excel', heading: 'Fleet Fuel Costs — December 2026' },
+        { time: '11:30 — Dec 28, 2026', app: 'slack.exe — #dispatch-ops', tag: 'Interval', title: '#dispatch-ops | Acme Logistics - Slack', heading: '#dispatch-ops — Morning Dispatch Thread' },
+        { time: '09:15 — Dec 28, 2026', app: 'WINWORD.EXE — Driver_Onboarding_Checklist_v3.docx', tag: 'Interval', title: 'Driver_Onboarding_Checklist_v3.docx - Microsoft Word', heading: 'Driver Onboarding Checklist v3' }
+      ];
+      var idx = 0;
+
+      function render() {
+        var s = shots[idx];
+        document.getElementById('lb-time').textContent = s.time;
+        document.getElementById('lb-app').textContent = s.app;
+        document.getElementById('lb-tag').textContent = s.tag;
+        document.getElementById('lb-window-title').textContent = s.title;
+        document.getElementById('lb-doc-heading').textContent = s.heading;
+        document.getElementById('lb-counter').textContent = 'Screenshot ' + (idx + 1) + ' of ' + shots.length + ' · Amara Tesfaye';
+      }
+
+      document.getElementById('lb-prev').addEventListener('click', function () {
+        idx = (idx - 1 + shots.length) % shots.length;
+        render();
+      });
+      document.getElementById('lb-next').addEventListener('click', function () {
+        idx = (idx + 1) % shots.length;
+        render();
+      });
+    })();
+  </script>
+
+
+</body></html>

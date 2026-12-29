@@ -1,0 +1,395 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Activity — Hujii</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-marigold': '#F2B441',
+        'chart-1': '#0E6070',
+        'chart-2': '#B7791F',
+        'chart-3': '#6B4E9B',
+        'chart-4': '#3F7D4A',
+        'chart-5': '#A84B6F',
+        'chart-6': '#768783',
+        'light-primary': '#0E6070',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-hover': '#0A4A57',
+        'light-primary-container': '#E0EEF0',
+        'light-on-primary-container': '#0E6070',
+        'light-background': '#F6F8F7',
+        'light-on-background': '#13201F',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#13201F',
+        'light-surface-raised': '#EBF0EF',
+        'light-on-surface-raised': '#13201F',
+        'light-on-surface-variant': '#4E605D',
+        'light-outline': '#768783',
+        'light-outline-variant': '#D7DFDD',
+        'light-success': '#2A7338',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#E6F2E8',
+        'light-on-success-container': '#2A7338',
+        'light-warning': '#8A5700',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FCF0D8',
+        'light-on-warning-container': '#8A5700',
+        'light-error': '#B3261E',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FBEAE9',
+        'light-on-error-container': '#B3261E',
+        'light-neutral': '#4E605D',
+        'light-on-neutral': '#FFFFFF',
+        'light-neutral-container': '#EBF0EF',
+        'light-on-neutral-container': '#4E605D',
+        'dark-primary': '#62C3D3',
+        'dark-on-primary': '#06272D',
+        'dark-primary-hover': '#72B5C7',
+        'dark-primary-container': '#003640',
+        'dark-on-primary-container': '#ABEDFF',
+        'dark-background': '#0F1414',
+        'dark-on-background': '#E8EFEE',
+        'dark-surface': '#161D1D',
+        'dark-on-surface': '#E8EFEE',
+        'dark-surface-raised': '#1F2828',
+        'dark-on-surface-raised': '#E8EFEE',
+        'dark-on-surface-variant': '#9BADAA',
+        'dark-outline': '#4E605D',
+        'dark-outline-variant': '#2C3737',
+        'dark-success': '#7BC886',
+        'dark-on-success': '#06272D',
+        'dark-warning': '#E9B657',
+        'dark-on-warning': '#281900',
+        'dark-error': '#F28D85',
+        'dark-on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '32px', letterSpacing: '1.5px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex bg-light-background text-light-on-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Fixed 240px left sidebar -->
+    <aside class="w-60 shrink-0 min-h-[1024px] bg-light-surface border-r border-light-outline-variant flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div>
+        <!-- Hujii wordmark -->
+        <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant">
+          <a href="../overview/Overview.html" class="inline-flex items-center gap-gutter-sm rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <span class="w-8 h-8 rounded bg-brand-marigold flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="2" y="3" width="14" height="12" rx="2" stroke="#13201F" stroke-width="1.75"></rect>
+                <path d="M5 7H13M5 11H10" stroke="#13201F" stroke-width="1.75" stroke-linecap="round"></path>
+              </svg>
+            </span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Hujii</span>
+          </a>
+        </div>
+
+        <!-- Primary navigation -->
+        <nav aria-label="Console" class="px-gutter-sm py-gutter-md flex flex-col gap-gutter-xs">
+          <a href="../overview/Overview.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-raised hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Overview</span>
+          </a>
+          <a href="../people/People.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-raised hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span>
+            <span data-design-text-token="label-lg">People</span>
+          </a>
+          <a href="Activity.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">list_alt</span>
+            <span data-design-text-token="label-lg">Activity</span>
+          </a>
+          <a href="#screenshots" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-raised hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">photo_library</span>
+            <span data-design-text-token="label-lg">Screenshots</span>
+          </a>
+          <a href="#block-rules" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-raised hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">block</span>
+            <span data-design-text-token="label-lg">Block rules</span>
+          </a>
+          <a href="#reports" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-raised hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span>
+            <span data-design-text-token="label-lg">Reports</span>
+          </a>
+          <a href="#billing" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-raised hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span>
+            <span data-design-text-token="label-lg">Billing</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-raised hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Signed-in manager and company name -->
+      <div class="px-gutter-lg py-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Amara Tesfaye</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Acme Logistics</span>
+      </div>
+    </aside>
+
+    <!-- Main column -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Slim top bar -->
+      <header class="w-full bg-light-surface border-b border-light-outline-variant px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Activity</span>
+
+        <span data-design-text-token="label-sm" class="font-label text-label-sm bg-light-success-container text-light-on-success-container px-gutter-sm py-gutter-xs rounded-full inline-flex items-center gap-gutter-xs">
+          <span class="w-2 h-2 rounded-full bg-light-success" aria-hidden="true"></span>
+          Connected
+        </span>
+      </header>
+
+      <!-- Main content (max 1200px) -->
+      <main class="flex-1 w-full max-w-6xl mx-auto px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
+
+        <!-- Header: title, subtitle, search field, Refresh button -->
+        <section aria-label="Activity controls" class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Activity</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Latest 200 records, newest first</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <div class="relative w-72 sm:w-80">
+              <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+              <input id="activity-filter" type="search" aria-label="Filter by window title, app or device" placeholder="Filter by window title, app or device" class="w-full rounded border border-light-outline bg-light-surface pl-10 pr-gutter-md py-gutter-sm text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-light-primary focus:outline-none">
+            </div>
+
+            <button id="refresh-button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface text-light-on-surface border border-light-outline hover:bg-light-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+              <span data-design-text-token="label-lg" class="text-label-lg font-label">Refresh</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Three small stat tiles -->
+        <section aria-label="Activity summary" class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+          <div class="bg-light-surface border border-light-outline-variant rounded-md px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Records</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">200</span>
+          </div>
+          <div class="bg-light-surface border border-light-outline-variant rounded-md px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Computers</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">6</span>
+          </div>
+          <div class="bg-light-surface border border-light-outline-variant rounded-md px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Different apps</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">14</span>
+          </div>
+        </section>
+
+        <!-- Dense activity table -->
+        <section aria-label="Activity records" class="bg-light-surface border border-light-outline-variant rounded-md overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse table-fixed">
+              <thead class="bg-light-surface-raised border-b border-light-outline-variant">
+                <tr>
+                  <th scope="col" class="w-24 px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant">Time</th>
+                  <th scope="col" class="w-40 px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant">Person</th>
+                  <th scope="col" class="w-36 px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant">Device</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant">Window title</th>
+                  <th scope="col" class="w-40 px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant">App</th>
+                </tr>
+              </thead>
+              <tbody id="activity-tbody" class="divide-y divide-light-outline-variant">
+                <tr class="hover:bg-light-surface-raised transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface-variant tabular-nums">17:38:14</td>
+                  <td class="px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface truncate">Amara Tesfaye</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface">WKST-0412-ET</td>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface truncate" title="Q4_Freight_Reconciliation_Addis_2026.xlsx - Microsoft Excel">Q4_Freight_Reconciliation_Addis_2026.xlsx - Microsoft Excel</td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="inline-block font-mono text-label-sm px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-raised border border-light-outline-variant text-light-on-surface">EXCEL.EXE</span></td>
+                </tr>
+                <tr class="hover:bg-light-surface-raised transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface-variant tabular-nums">17:37:42</td>
+                  <td class="px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface truncate">Dawit Bekele</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface">WKST-0415-ET</td>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface truncate" title="Invoice #INV-2026-1842 — Acme ERP Portal - Google Chrome">Invoice #INV-2026-1842 — Acme ERP Portal - Google Chrome</td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="inline-block font-mono text-label-sm px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-raised border border-light-outline-variant text-light-on-surface">chrome.exe</span></td>
+                </tr>
+                <tr class="hover:bg-light-surface-raised transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface-variant tabular-nums">17:36:58</td>
+                  <td class="px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface truncate">Mekdes Alemu</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface">WKST-0408-ET</td>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface truncate" title="Supplier_Contract_Draft_v3.docx - Microsoft Word">Supplier_Contract_Draft_v3.docx - Microsoft Word</td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="inline-block font-mono text-label-sm px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-raised border border-light-outline-variant text-light-on-surface">WINWORD.EXE</span></td>
+                </tr>
+                <tr class="hover:bg-light-surface-raised transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface-variant tabular-nums">17:35:19</td>
+                  <td class="px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface truncate">Yosef Girma</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface">WKST-0419-ET</td>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface truncate" title="shipping-manifest-api/src/routes.ts — Visual Studio Code">shipping-manifest-api/src/routes.ts — Visual Studio Code</td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="inline-block font-mono text-label-sm px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-raised border border-light-outline-variant text-light-on-surface">Code.exe</span></td>
+                </tr>
+                <tr class="hover:bg-light-surface-raised transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface-variant tabular-nums">17:34:05</td>
+                  <td class="px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface truncate">Tigist Haile</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface">WKST-0403-ET</td>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface truncate" title="#dispatch-ops | Acme Logistics - Slack">#dispatch-ops | Acme Logistics - Slack</td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="inline-block font-mono text-label-sm px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-raised border border-light-outline-variant text-light-on-surface">slack.exe</span></td>
+                </tr>
+                <tr class="hover:bg-light-surface-raised transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface-variant tabular-nums">17:33:11</td>
+                  <td class="px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface truncate">Bereket Tadesse</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface">WKST-0421-ET</td>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface truncate" title="RE: Customs Clearance Batch #44 — Outlook">RE: Customs Clearance Batch #44 — Outlook</td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="inline-block font-mono text-label-sm px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-raised border border-light-outline-variant text-light-on-surface">OUTLOOK.EXE</span></td>
+                </tr>
+                <tr class="hover:bg-light-surface-raised transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface-variant tabular-nums">17:31:47</td>
+                  <td class="px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface truncate">Amara Tesfaye</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface">WKST-0412-ET</td>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface truncate" title="Fleet_Maintenance_Schedule_Jan2027.xlsx - Microsoft Excel">Fleet_Maintenance_Schedule_Jan2027.xlsx - Microsoft Excel</td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="inline-block font-mono text-label-sm px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-raised border border-light-outline-variant text-light-on-surface">EXCEL.EXE</span></td>
+                </tr>
+                <tr class="hover:bg-light-surface-raised transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface-variant tabular-nums">17:30:22</td>
+                  <td class="px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface truncate">Mekdes Alemu</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface">WKST-0408-ET</td>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface truncate" title="Payroll_Summary_December_2026.pdf - Adobe Acrobat">Payroll_Summary_December_2026.pdf - Adobe Acrobat</td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="inline-block font-mono text-label-sm px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-raised border border-light-outline-variant text-light-on-surface">Acrobat.exe</span></td>
+                </tr>
+                <tr class="hover:bg-light-surface-raised transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface-variant tabular-nums">17:28:50</td>
+                  <td class="px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface truncate">Dawit Bekele</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface">WKST-0415-ET</td>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface truncate" title="Warehouse Inventory Count — Bole Depot - Google Chrome">Warehouse Inventory Count — Bole Depot - Google Chrome</td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="inline-block font-mono text-label-sm px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-raised border border-light-outline-variant text-light-on-surface">chrome.exe</span></td>
+                </tr>
+                <tr class="hover:bg-light-surface-raised transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface-variant tabular-nums">17:27:14</td>
+                  <td class="px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface truncate">Tigist Haile</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface">WKST-0403-ET</td>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface truncate" title="Client_Onboarding_Checklist_2027.docx - Microsoft Word">Client_Onboarding_Checklist_2027.docx - Microsoft Word</td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="inline-block font-mono text-label-sm px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-raised border border-light-outline-variant text-light-on-surface">WINWORD.EXE</span></td>
+                </tr>
+                <tr class="hover:bg-light-surface-raised transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface-variant tabular-nums">17:25:33</td>
+                  <td class="px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface truncate">Yosef Girma</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface">WKST-0419-ET</td>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface truncate" title="Ticket #8831: Bole Hub Scanner Sync - Jira - Google Chrome">Ticket #8831: Bole Hub Scanner Sync - Jira - Google Chrome</td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="inline-block font-mono text-label-sm px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-raised border border-light-outline-variant text-light-on-surface">chrome.exe</span></td>
+                </tr>
+                <tr class="hover:bg-light-surface-raised transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface-variant tabular-nums">17:24:09</td>
+                  <td class="px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface truncate">Bereket Tadesse</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface">WKST-0421-ET</td>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface truncate" title="Weekly_Ops_Standup_Notes.txt - Notepad">Weekly_Ops_Standup_Notes.txt - Notepad</td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="inline-block font-mono text-label-sm px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-raised border border-light-outline-variant text-light-on-surface">notepad.exe</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div id="activity-empty" hidden class="px-gutter-lg py-gutter-xl text-center font-body text-body-md text-light-on-surface-variant">
+            No activity records match your filter.
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const input = document.getElementById('activity-filter');
+      const tbody = document.getElementById('activity-tbody');
+      const empty = document.getElementById('activity-empty');
+      if (!input || !tbody) return;
+
+      input.addEventListener('input', () => {
+        const q = input.value.trim().toLowerCase();
+        const rows = Array.from(tbody.querySelectorAll('tr'));
+        let visible = 0;
+        rows.forEach((row) => {
+          const text = row.textContent.toLowerCase();
+          const show = !q || text.includes(q);
+          row.hidden = !show;
+          if (show) visible += 1;
+        });
+        if (empty) empty.hidden = visible > 0;
+      });
+    })();
+  </script>
+
+
+</body></html>
