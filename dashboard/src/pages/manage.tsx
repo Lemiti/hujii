@@ -15,6 +15,7 @@ import { Switch } from "@/components/ui/switch"
 import { Confirm, DataTable, EmptyState, ErrorState, Loading, PageHeader, Pill } from "@/components/shared"
 import { PLANS, api, query, type Category, type Me, type PersonTotal, type Report, type Rule, type Subscription } from "@/lib/api"
 import { date, dayKey, dayRange, downloadCsv, duration, percent, tzOffset } from "@/lib/format"
+import { ThemeSettings } from "@/components/theme-picker"
 import { PersonSelect } from "./activity"
 import { CategorySplit } from "./person"
 
@@ -71,7 +72,7 @@ export function Rules() {
       <PageHeader title="Block rules" description="Matching apps are force-closed on every computer in this company. Unsaved work in them is lost." />
       <Card>
         <CardContent className="space-y-2">
-          <div className="flex gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row">
             <Input aria-label="Text to block" placeholder="e.g. steam, discord" value={pattern} onChange={(event) => setPattern(event.target.value)} />
             <Confirm
               trigger={<Button disabled={pattern.trim().length < 3}>Add rule</Button>}
@@ -138,7 +139,7 @@ export function Reports() {
     <>
       <PageHeader title="Reports">
         <Select value={days} onValueChange={setDays}>
-          <SelectTrigger className="w-36" aria-label="Period"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-full sm:w-36" aria-label="Period"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="1">Today</SelectItem>
             <SelectItem value="7">Last 7 days</SelectItem>
@@ -266,12 +267,19 @@ export function Settings() {
     <>
       <PageHeader title="Settings" />
       <Card>
+        <CardHeader>
+          <CardTitle>Theme</CardTitle>
+          <CardDescription>Saved in this browser only.</CardDescription>
+        </CardHeader>
+        <CardContent><ThemeSettings /></CardContent>
+      </Card>
+      <Card>
         <CardHeader><CardTitle>Company</CardTitle></CardHeader>
         <CardContent>
           <form className="flex flex-wrap items-end gap-3" onSubmit={(event) => submit(event, saveName, "/company/settings", "PATCH")}>
-            <div className="space-y-2">
+            <div className="w-full space-y-2 sm:w-auto">
               <Label htmlFor="company_name">Company name</Label>
-              <Input id="company_name" name="company_name" className="w-72" defaultValue={me.data.company_name} required />
+              <Input id="company_name" name="company_name" className="w-full sm:w-72" defaultValue={me.data.company_name} required />
             </div>
             <Button>Save</Button>
           </form>
@@ -291,7 +299,7 @@ export function Settings() {
               setPattern("")
             }}
           >
-            <Input className="w-64" aria-label="App name" placeholder="App or title text" value={pattern} onChange={(event) => setPattern(event.target.value)} minLength={3} required />
+            <Input className="w-full sm:w-64" aria-label="App name" placeholder="App or title text" value={pattern} onChange={(event) => setPattern(event.target.value)} minLength={3} required />
             <CategorySelect value={classification} onChange={setClassification} />
             <Button variant="outline">Add</Button>
           </form>
@@ -312,11 +320,11 @@ export function Settings() {
         <CardHeader><CardTitle>Change password</CardTitle></CardHeader>
         <CardContent>
           <form className="flex flex-wrap items-end gap-3" onSubmit={(event) => submit(event, savePassword, "/company/password", "POST")}>
-            <div className="space-y-2">
+            <div className="w-full space-y-2 sm:w-auto">
               <Label htmlFor="current_password">Current password</Label>
               <Input id="current_password" name="current_password" type="password" autoComplete="current-password" required />
             </div>
-            <div className="space-y-2">
+            <div className="w-full space-y-2 sm:w-auto">
               <Label htmlFor="new_password">New password</Label>
               <Input id="new_password" name="new_password" type="password" autoComplete="new-password" minLength={8} required />
             </div>
