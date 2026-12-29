@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hujii API</title>
+<style>
+  /* "Petrol and Marigold" design system — see Design/brand. */
+  :root {
+    --bg: #f6f8f7; --surface: #ffffff; --raised: #ebf0ef; --line: #d7dfdd; --control: #768783;
+    --text: #13201f; --muted: #4e605d; --accent: #0e6070; --brand: #f2b441; --on-brand: #2a1d00;
+    --get: #0e6070; --post: #2a7338; --delete: #b3261e; --warn: #8a5700;
+    --code-bg: #0e1a1a; --code-text: #d6e5e3;
+    --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1414; --surface: #161d1d; --raised: #1f2828; --line: #2c3737; --control: #647876;
+      --text: #e8efee; --muted: #9badaa; --accent: #62c3d3;
+      --get: #62c3d3; --post: #7bc886; --delete: #f28d85; --warn: #e9b657;
+      --code-bg: #0a1010;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 Inter, "Segoe UI", system-ui, sans-serif; }
+  a { color: var(--accent); }
+  code { font-family: var(--mono); font-size: .9em; }
+  .layout { display: grid; grid-template-columns: 296px minmax(0, 1fr); min-height: 100vh; }
+
+  nav { position: sticky; top: 0; height: 100vh; overflow-y: auto; border-right: 1px solid var(--line); background: var(--surface); padding: 24px 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; margin: 0 8px 20px; font-weight: 700; font-size: 17px; }
+  .mark { width: 28px; height: 28px; border-radius: 8px; background: var(--brand); color: var(--on-brand); display: grid; place-items: center; font-size: 15px; }
+  .brand small { color: var(--muted); font-weight: 500; font-size: 12px; margin-left: auto; font-family: var(--mono); }
+  #filter { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--control); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 13px; }
+  nav h2 { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 20px 8px 6px; }
+  nav a { display: flex; align-items: flex-start; gap: 8px; padding: 6px 8px; border-radius: 6px; color: var(--text); text-decoration: none; font: 11.5px var(--mono); line-height: 1.4; word-break: break-all; }
+  nav a:hover { background: var(--raised); }
+  nav a .verb { width: 30px; font-size: 10px; font-weight: 700; flex: none; }
+
+  main { padding: 48px clamp(20px, 5vw, 64px) 96px; max-width: 1040px; width: 100%; }
+  h1 { font-size: 34px; line-height: 1.2; letter-spacing: -.02em; margin: 0 0 8px; }
+  .lead { color: var(--muted); max-width: 64ch; margin: 0 0 24px; }
+  .base { display: inline-flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 8px 8px 14px; font: 13px var(--mono); flex-wrap: wrap; }
+  .notice { margin: 24px 0 0; border: 1px solid var(--line); border-left: 3px solid var(--warn); background: var(--surface); border-radius: 8px; padding: 14px 18px; max-width: 78ch; }
+  .notice strong { color: var(--warn); }
+  .notice.plain { border-left-color: var(--line); }
+  .notice.plain strong { color: var(--text); }
+  .group { margin: 56px 0 6px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .group-note { margin: 0 0 16px; color: var(--muted); font-size: 13.5px; max-width: 72ch; }
+
+  .endpoint { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 20px; overflow: hidden; scroll-margin-top: 16px; }
+  .head { padding: 18px 22px; border-bottom: 1px solid var(--line); }
+  .route { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .badge { font: 700 11px var(--mono); padding: 3px 9px; border-radius: 6px; border: 1px solid currentColor; }
+  .GET { color: var(--get); } .POST { color: var(--post); } .DELETE { color: var(--delete); } .PATCH { color: var(--warn); }
+  .path { font: 600 15px var(--mono); overflow-wrap: anywhere; }
+  .who { margin-left: auto; font-size: 12px; color: var(--muted); background: var(--raised); border-radius: 99px; padding: 2px 10px; white-space: nowrap; }
+  .head p { margin: 8px 0 0; color: var(--muted); }
+  .body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding: 20px 22px; }
+  h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 8px; }
+  h3:not(:first-child) { margin-top: 20px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td { border-top: 1px solid var(--line); padding: 7px 10px 7px 0; vertical-align: top; }
+  td:first-child { font-family: var(--mono); white-space: nowrap; }
+  td:last-child { color: var(--muted); padding-right: 0; }
+  .code { position: relative; }
+  pre { margin: 0; background: var(--code-bg); color: var(--code-text); border: 1px solid var(--line); border-radius: 10px; padding: 14px 72px 14px 14px; overflow: auto; max-height: 320px; white-space: pre-wrap; overflow-wrap: anywhere; font: 12.5px/1.6 var(--mono); }
+  button { font: 600 12px Inter, "Segoe UI", system-ui, sans-serif; background: var(--raised); color: var(--text); border: 1px solid var(--control); border-radius: 7px; padding: 5px 11px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .code button { position: absolute; top: 8px; right: 8px; }
+  .auth-pill { display: inline-block; font: 600 11px var(--mono); padding: 2px 8px; border-radius: 99px; background: var(--raised); color: var(--muted); margin-top: 10px; }
+  [hidden] { display: none !important; }
+
+  @media (max-width: 960px) { .body { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 720px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    nav { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+    .who { margin-left: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav aria-label="Endpoints">
+    <div class="brand"><span class="mark">H</span>Hujii API<small>v2</small></div>
+    <input id="filter" type="search" placeholder="Filter endpoints" aria-label="Filter endpoints">
+    <div id="toc"></div>
+  </nav>
+  <main>
+    <h1>API reference</h1>
+    <p class="lead">Hujii is multi-tenant: any company signs up, enrols its computers, and its admins see activity, screenshots and block rules for their own company only. A platform-owner layer (super-admin) sits above every company.</p>
+    <div class="base"><span>Base URL</span><span id="base"></span><button type="button" id="copy-base">Copy</button></div>
+    <div class="notice"><strong>Four separate callers, four auth schemes.</strong> The desktop agent authenticates with a per-device token, never the company's own login. A device can only ever reach its own company's data; a company admin can only ever reach their own company's data; nothing here is shared across companies except by the super-admin.</div>
+    <div class="notice plain">Request bodies are JSON (<code>Content-Type: application/json</code>). Responses are JSON, including errors: <code>{"message": "..."}</code>. Timestamps are RFC 3339. The <code>chapa</code> and <code>santimpay</code> webhooks are not yet signature-verified — treat that as a known gap, not a design choice.</div>
+    <div id="endpoints"></div>
+  </main>
+</div>
+
+<script>
+const AUTH = {
+  none: ['None', 'Open to anyone who can reach the server.'],
+  company: ['Bearer company JWT', 'From /auth/company/login or /auth/company/signup. Scoped to that company only.'],
+  super: ['Bearer super-admin JWT', 'From /super/login. Can see every company.'],
+  device: ['Bearer device token', 'Issued once by /device/enroll. Identifies one enrolled computer.'],
+};
+const VALIDATION = ['400 body is invalid or fails a rule', '422 a field is missing or the wrong type'];
+
+const GROUPS = [
+  {
+    name: 'Company auth', who: 'Dashboard', note: 'No login needed to call these two — they create or return one.',
+    endpoints: [
+      { method: 'POST', path: '/api/v1/auth/company/signup', auth: 'none',
+        summary: 'Create a company and its first admin (status starts as "trial").',
+        fields: [['company_name', 'string'], ['admin_name', 'string — stored, not yet surfaced'], ['email', 'string, unique per company'], ['password', 'string, at least 8 characters']],
+        request: { company_name: 'Acme Logistics', admin_name: 'Amara Tesfaye', email: 'amara@acme.example', password: 'a-long-passphrase' },
+        responses: ['200 { token, company_id }', ...VALIDATION, '409 that email already has an account at this company'],
+        response: { token: 'eyJhbGciOi...', company_id: '3f2b8c1a-9d4e-4a7b-b1c2-5e6f7a8b9c0d' } },
+      { method: 'POST', path: '/api/v1/auth/company/login', auth: 'none',
+        summary: 'Sign in as a company admin.',
+        fields: [['email', 'string'], ['password', 'string']],
+        request: { email: 'amara@acme.example', password: 'a-long-passphrase' },
+        responses: ['200 { token, company_id }', '401 email or password is incorrect'],
+        response: { token: 'eyJhbGciOi...', company_id: '3f2b8c1a-9d4e-4a7b-b1c2-5e6f7a8b9c0d' } },
+    ] },
+  {
+    name: 'Super-admin', who: 'Platform owner', note: 'For the one operator of the whole platform, not any company\'s own staff.',
+    endpoints: [
+      { method: 'POST', path: '/api/v1/super/login', auth: 'none', summary: 'Sign in as the platform owner.',
+        fields: [['email', 'string'], ['password', 'string']],
+        request: { email: 'owner@hujii.example', password: 'a-long-passphrase' },
+        responses: ['200 { token }', '401 email or password is incorrect'], response: { token: 'eyJhbGciOi...' } },
+      { method: 'GET', path: '/api/v1/super/companies', auth: 'super', summary: 'Every company on the platform, newest first.',
+        responses: ['200 array of companies'], response: [{ id: '3f2b8c1a-9d4e-4a7b-b1c2-5e6f7a8b9c0d', name: 'Acme Logistics', slug: 'acme-logistics', status: 'trial', created_at: '2026-12-29T09:00:00Z' }] },
+      { method: 'GET', path: '/api/v1/super/companies/:id', auth: 'super', summary: 'One company plus usage counts.',
+        responses: ['200 company + counts', '404 not found'],
+        response: { company: { id: '3f2b8c1a-9d4e-4a7b-b1c2-5e6f7a8b9c0d', name: 'Acme Logistics', slug: 'acme-logistics', status: 'trial', created_at: '2026-12-29T09:00:00Z' }, admin_count: 2, employee_count: 14, device_count: 11, screenshot_count_this_month: 2480 } },
+      { method: 'POST', path: '/api/v1/super/companies/:id/suspend', auth: 'super', summary: 'Set a company\'s status to "suspended".', responses: ['200 no body'] },
+      { method: 'POST', path: '/api/v1/super/companies/:id/reactivate', auth: 'super', summary: 'Set a company\'s status back to "active".', responses: ['200 no body'] },
+    ] },
+  {
+    name: 'Company — people & devices', who: 'Dashboard', note: 'Everything below is scoped to the caller\'s own company via their JWT.',
+    endpoints: [
+      { method: 'GET', path: '/api/v1/company/employees', auth: 'company', summary: 'List this company\'s employee records.', responses: ['200 array'],
+        response: [{ id: 'a1...', name: 'Amara Tesfaye', email: 'amara@acme.example', status: 'active', created_at: '2026-12-29T09:00:00Z' }] },
+      { method: 'POST', path: '/api/v1/company/employees', auth: 'company', summary: 'Add an employee record (not yet a device — that comes from an enrolment code).',
+        fields: [['name', 'string'], ['email', 'string, optional']], request: { name: 'Amara Tesfaye', email: 'amara@acme.example' },
+        responses: ['200 the new employee', '400 name is empty'], response: { id: 'a1...', name: 'Amara Tesfaye', email: 'amara@acme.example', status: 'active', created_at: '2026-12-29T09:00:00Z' } },
+      { method: 'POST', path: '/api/v1/company/employees/:id/enrollment-token', auth: 'company', summary: 'Generate a one-time, 15-minute code to connect one computer to this employee.',
+        responses: ['200 { code, expires_at }', '404 employee not found'], response: { code: 'K7F2-9QXM', expires_at: '2026-12-29T09:15:00Z' } },
+      { method: 'GET', path: '/api/v1/company/devices', auth: 'company', summary: 'List enrolled computers, with the employee each belongs to.', responses: ['200 array'],
+        response: [{ id: 'd1...', employee_id: 'a1...', employee_name: 'Amara Tesfaye', hostname: 'AMARA-PC', os: 'windows', status: 'active', enrolled_at: '2026-12-29T09:05:00Z', last_seen: '2026-12-29T09:30:00Z' }] },
+      { method: 'POST', path: '/api/v1/company/devices/:id/revoke', auth: 'company', summary: 'Disable a device\'s token; it can no longer report or fetch the blocklist.', responses: ['200 no body', '404 device not found'] },
+      { method: 'PATCH', path: '/api/v1/company/employees/:id', auth: 'company', summary: 'Rename a person.', fields: [['name', 'string'], ['email', 'string, optional']], responses: ['200 no body', '404 employee not found'] },
+      { method: 'DELETE', path: '/api/v1/company/employees/:id', auth: 'company', summary: 'Remove a person and revoke their computers. History is kept.', responses: ['200 no body', '404 employee not found'] },
+      { method: 'GET', path: '/api/v1/company/people', auth: 'company', summary: 'Each person with their computer, last app and idle state.', responses: ['200 array'] },
+    ] },
+  {
+    name: 'Company — blocklist, activity & screenshots', who: 'Dashboard', note: null,
+    endpoints: [
+      { method: 'GET', path: '/api/v1/company/blocklist', auth: 'company', summary: 'This company\'s block patterns.', responses: ['200 array'],
+        response: [{ id: 'b1...', pattern: 'steam', is_active: true, created_at: '2026-12-29T09:00:00Z' }] },
+      { method: 'POST', path: '/api/v1/company/blocklist', auth: 'company', summary: 'Add a pattern. Trimmed, lowercased, at least 3 characters. Adding an existing one reactivates it.',
+        fields: [['pattern', 'string, min 3 characters']], request: { pattern: 'steam' },
+        responses: ['200 the new or reactivated entry', '400 empty or under 3 characters'], response: { id: 'b1...', pattern: 'steam', is_active: true, created_at: '2026-12-29T09:00:00Z' } },
+      { method: 'DELETE', path: '/api/v1/company/blocklist/:id', auth: 'company', summary: 'Remove a pattern.', responses: ['200 no body', '404 not found'] },
+      { method: 'GET', path: '/api/v1/company/telemetry', auth: 'company', summary: 'Latest 500 activity records, newest first. Optional query: employee_id, from, to, q.', responses: ['200 array'],
+        response: [{ id: 128, device_id: 'd1...', employee_name: 'Amara Tesfaye', window_title: 'Quarterly report - Word', executable_name: 'Microsoft Word', recorded_at: '2026-12-29T09:30:00Z' }] },
+      { method: 'GET', path: '/api/v1/company/screenshots', auth: 'company', summary: 'Latest 120 screenshots, newest first. Optional query: employee_id, from, to, trigger. An empty url means the image is stored on this server.', responses: ['200 array'],
+        response: [{ id: 's1...', employee_name: 'Amara Tesfaye', hostname: 'AMARA-PC', device_id: 'd1...', url: 'https://res.cloudinary.com/.../hujii/.../abc.jpg', trigger: 'interval', taken_at: '2026-12-29T09:30:00Z' }] },
+      { method: 'POST', path: '/api/v1/company/devices/:id/capture-now', auth: 'company', summary: 'Queue an on-demand screenshot; the agent picks it up next time it polls /device/commands.', responses: ['200 no body', '404 device not found'] },
+      { method: 'GET', path: '/api/v1/company/productivity/:employee_id', auth: 'company', summary: 'Today\'s active-vs-idle score for one employee (active ÷ active+idle, as a percentage).', responses: ['200 summary'],
+        response: { date: '2026-12-29', active_seconds: 18600, idle_seconds: 3200, score_percent: 85 } },
+      { method: 'PATCH', path: '/api/v1/company/blocklist/:id', auth: 'company', summary: 'Pause or resume a pattern.', fields: [['is_active', 'boolean']], responses: ['200 no body', '404 not found'] },
+      { method: 'GET', path: '/api/v1/company/screenshots/:id/image', auth: 'company', summary: 'A screenshot stored on this server, as PNG.', responses: ['200 image', '404 not found'] },
+      { method: 'GET', path: '/api/v1/company/overview', auth: 'company', summary: 'Dashboard counts, active computers by hour and top apps. Query: since.', responses: ['200 overview'] },
+      { method: 'GET', path: '/api/v1/company/reports', auth: 'company', summary: 'Per-day and per-person totals. Query: from, to, employee_id, tz_offset (minutes).', responses: ['200 report'] },
+      { method: 'GET', path: '/api/v1/company/me', auth: 'company', summary: 'The signed-in admin and company.', responses: ['200 account'] },
+      { method: 'PATCH', path: '/api/v1/company/settings', auth: 'company', summary: 'Rename the company.', fields: [['company_name', 'string']], responses: ['200 no body'] },
+      { method: 'POST', path: '/api/v1/company/password', auth: 'company', summary: 'Change your password.', fields: [['current_password', 'string'], ['new_password', 'string, at least 8 characters']], responses: ['200 no body', '400 current password is wrong'] },
+      { method: 'GET', path: '/api/v1/company/categories', auth: 'company', summary: 'Productivity categories, platform defaults included.', responses: ['200 array'] },
+      { method: 'POST', path: '/api/v1/company/categories', auth: 'company', summary: 'Set how matching apps are counted.', fields: [['pattern', 'string, min 3 characters'], ['classification', '"productive" | "neutral" | "unproductive"']], responses: ['200 no body'] },
+      { method: 'DELETE', path: '/api/v1/company/categories/:id', auth: 'company', summary: 'Remove your override.', responses: ['200 no body'] },
+    ] },
+  {
+    name: 'Company — billing', who: 'Dashboard', note: null,
+    endpoints: [
+      { method: 'GET', path: '/api/v1/company/billing/subscription', auth: 'company', summary: 'This company\'s current subscription, if any.', responses: ['200 subscription or null'],
+        response: { provider: 'chapa', status: 'active', plan: 'business', current_period_end: '2027-01-28T00:00:00Z' } },
+      { method: 'POST', path: '/api/v1/company/billing/checkout', auth: 'company', summary: 'Start a checkout with Chapa or SantimPay; returns a URL to send the admin to.',
+        fields: [['provider', '"chapa" | "santimpay"'], ['plan', '"starter" | "business" | "enterprise"']], request: { provider: 'chapa', plan: 'business' },
+        responses: ['200 { checkout_url }', '400 unknown provider', '500 that provider\'s secret key isn\'t configured'], response: { checkout_url: 'https://checkout.chapa.co/...' } },
+    ] },
+  {
+    name: 'Device — enrolment', who: 'Agent', note: 'Not authenticated by the company JWT at all — a device token, issued once here, authenticates every other /device/* call below.',
+    endpoints: [
+      { method: 'POST', path: '/api/v1/device/enroll', auth: 'none', summary: 'Exchange a one-time enrolment code (from the dashboard) for a permanent device token.',
+        fields: [['token', 'the enrolment code'], ['hostname', 'string, optional'], ['os', 'string, optional']], request: { token: 'K7F2-9QXM', hostname: 'AMARA-PC', os: 'windows' },
+        responses: ['200 { device_token }', '400 code expired or already used'], response: { device_token: '9f86d081884c7d659...' } },
+    ] },
+  {
+    name: 'Device — reporting', who: 'Agent', note: null,
+    endpoints: [
+      { method: 'POST', path: '/api/v1/device/heartbeat', auth: 'device', summary: 'Stamp last_seen. Also happens on every other authenticated /device call.', responses: ['200 { status, server_time }'], response: { status: 'acknowledged', server_time: '2026-12-29T09:30:00Z' } },
+      { method: 'POST', path: '/api/v1/device/telemetry', auth: 'device', summary: 'Batch-store activity records. At most 500 per request.',
+        fields: [['logs', 'array'], ['logs[].window_title', 'string'], ['logs[].executable_name', 'string'], ['logs[].recorded_at', 'timestamp']],
+        request: { logs: [{ window_title: 'Quarterly report - Word', executable_name: 'Microsoft Word', recorded_at: '2026-12-29T09:30:00Z' }] },
+        responses: ['200 { ingested }', '413 batch over 500 records'], response: { ingested: 1 } },
+      { method: 'POST', path: '/api/v1/device/activity', auth: 'device', summary: 'Report idle/active seconds and keystroke/click counts for one sample window. Never key content.',
+        fields: [['sampled_at', 'timestamp'], ['active_seconds', 'int'], ['idle_seconds', 'int'], ['keystroke_count', 'int'], ['click_count', 'int']],
+        request: { sampled_at: '2026-12-29T09:30:00Z', active_seconds: 55, idle_seconds: 5, keystroke_count: 210, click_count: 18 }, responses: ['200 no body'] },
+      { method: 'GET', path: '/api/v1/device/blocklist', auth: 'device', summary: 'This device\'s company\'s active block patterns, as a list of strings.', responses: ['200 array'], response: ['steam', 'discord'] },
+    ] },
+  {
+    name: 'Device — commands & screenshots', who: 'Agent', note: 'Lets a company admin ask one specific computer for a screenshot right now.',
+    endpoints: [
+      { method: 'GET', path: '/api/v1/device/commands', auth: 'device', summary: 'Pending commands for this device (poll periodically).', responses: ['200 array'], response: [{ id: 'c1...', type: 'take_screenshot' }] },
+      { method: 'POST', path: '/api/v1/device/commands/:id/complete', auth: 'device', summary: 'Mark a command done.', responses: ['200 no body'] },
+      { method: 'GET', path: '/api/v1/device/screenshot-upload-signature', auth: 'device', summary: 'A signed Cloudinary upload target, so the agent uploads the image directly and never routes it through this server.', responses: ['200 signed params'],
+        response: { cloud_name: 'hujii', api_key: '123456789012345', timestamp: 1798700000, signature: 'f3a9...', folder: 'hujii/<company_id>/<device_id>' } },
+      { method: 'POST', path: '/api/v1/device/screenshots', auth: 'device', summary: 'Record a screenshot already uploaded to Cloudinary via the signature above.',
+        fields: [['cloudinary_public_id', 'string'], ['url', 'string'], ['trigger', '"interval" | "on_demand" | "blocklist"'], ['taken_at', 'timestamp']],
+        request: { cloudinary_public_id: 'hujii/.../abc', url: 'https://res.cloudinary.com/.../abc.jpg', trigger: 'interval', taken_at: '2026-12-29T09:30:00Z' },
+        responses: ['200 no body', '400 unknown trigger value'] },
+      { method: 'POST', path: '/api/v1/device/screenshots/upload', auth: 'device', summary: 'Upload a PNG as the raw body when Cloudinary is not configured. Query: trigger, taken_at.', responses: ['200 no body', '400 not a PNG'] },
+    ] },
+  {
+    name: 'Webhooks', who: 'Payment provider', note: 'Called by Chapa/SantimPay directly, not by the agent or the dashboard. Signatures are not verified yet — see the notice above.',
+    endpoints: [
+      { method: 'POST', path: '/api/v1/webhooks/chapa', auth: 'none', summary: 'Chapa payment status change; flips the matching subscription to active on success.', responses: ['200 no body'] },
+      { method: 'POST', path: '/api/v1/webhooks/santimpay', auth: 'none', summary: 'SantimPay payment status change; flips the matching subscription to active on completion.', responses: ['200 no body'] },
+    ] },
+];
+
+const BASE = location.protocol.startsWith('http') ? location.origin : 'http://localhost:8080';
+const pretty = (v) => JSON.stringify(v, null, 2);
+
+// All text goes in through textContent/append: this page echoes server data
+// (window titles, employee names) back out, and none of it is trusted.
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+function copyButton(text) {
+  const button = el('button', { type: 'button', textContent: 'Copy' });
+  button.onclick = async () => {
+    try { await navigator.clipboard.writeText(text); button.textContent = 'Copied'; }
+    catch { button.textContent = 'Select and copy'; }
+    setTimeout(() => (button.textContent = 'Copy'), 1500);
+  };
+  return button;
+}
+const codeBlock = (text) => el('div', { className: 'code' }, el('pre', {}, text), copyButton(text));
+const table = (rows) => el('table', {}, ...rows.map((r) => el('tr', {}, el('td', {}, r[0]), el('td', {}, r[1]))));
+const respTable = (rows) => el('table', {}, ...rows.map((r) => { const sp = r.indexOf(' '); return el('tr', {}, el('td', {}, r.slice(0, sp)), el('td', {}, r.slice(sp + 1))); }));
+
+function curl(e) {
+  const url = BASE + e.path.replace(':id', '<id>').replace(':employee_id', '<employee_id>');
+  let command = `curl${e.method === 'GET' ? '' : ' -X ' + e.method} "${url}"`;
+  if (e.auth !== 'none') command += ` \\\n  -H "Authorization: Bearer <token>"`;
+  if (e.request) command += ` \\\n  -H "Content-Type: application/json" \\\n  -d '${JSON.stringify(e.request)}'`;
+  return command;
+}
+
+const BASE_EL = document.getElementById('base');
+const toc = document.getElementById('toc');
+const list = document.getElementById('endpoints');
+const ALL = [];
+
+for (const group of GROUPS) {
+  const navSection = el('div', {}, el('h2', {}, group.name));
+  const mainSection = el('section', {}, el('h2', { className: 'group' }, group.name));
+  if (group.note) mainSection.append(el('p', { className: 'group-note' }, group.note));
+  toc.append(navSection);
+  list.append(mainSection);
+
+  for (const e of group.endpoints) {
+    const id = (e.method + e.path).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const badge = el('span', { className: 'badge ' + e.method }, e.method);
+    const link = el('a', { href: '#' + id },
+      el('span', { className: 'verb ' + e.method }, e.method === 'DELETE' ? 'DEL' : e.method),
+      e.path.replace('/api/v1', ''));
+
+    const [authLabel, authNote] = AUTH[e.auth];
+    const left = el('div');
+    if (e.fields) left.append(el('h3', {}, 'Parameters'), table(e.fields));
+    left.append(el('h3', {}, 'Responses'), respTable(e.responses));
+    left.append(el('div', { className: 'auth-pill' }, authLabel));
+    if (e.auth !== 'none') left.append(el('p', { style: 'font-size:12.5px;color:var(--muted);margin-top:6px' }, authNote));
+
+    const right = el('div', {}, el('h3', {}, 'Example request'), codeBlock(curl(e)));
+    if (e.request) right.append(el('h3', {}, 'Request body'), codeBlock(pretty(e.request)));
+    if (e.response) right.append(el('h3', {}, 'Example response'), codeBlock(pretty(e.response)));
+
+    const card = el('article', { className: 'endpoint', id },
+      el('div', { className: 'head' },
+        el('div', { className: 'route' }, badge, el('span', { className: 'path' }, e.path), el('span', { className: 'who' }, group.who)),
+        el('p', {}, e.summary)),
+      el('div', { className: 'body' }, left, right));
+
+    e._nodes = [link, card];
+    navSection.append(link);
+    mainSection.append(card);
+    ALL.push(e);
+  }
+}
+
+BASE_EL.textContent = BASE;
+document.getElementById('copy-base').replaceWith(copyButton(BASE));
+
+document.getElementById('filter').oninput = (event) => {
+  const query = event.target.value.trim().toLowerCase();
+  for (const e of ALL) {
+    const hidden = !`${e.method} ${e.path} ${e.summary}`.toLowerCase().includes(query);
+    for (const node of e._nodes) node.hidden = hidden;
+  }
+};
+</script>
+</body>
+</html>
