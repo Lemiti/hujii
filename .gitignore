@@ -40,3 +40,6 @@ pnpm-debug.log*
 *.njsproj
 *.sln
 *.sw?
+
+# Locally stored screenshots (employee data)
+backend/uploads/
