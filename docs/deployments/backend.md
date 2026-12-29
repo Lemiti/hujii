@@ -59,7 +59,7 @@ Cloudinary image links can be opened by anyone who has the link. If that is not 
 | Language / Runtime | Docker |
 | Region | Ohio (match Neon) |
 | Instance type | Starter or higher for real use |
-| Health Check Path | `/docs` |
+| Health Check Path | `/health` |
 
 3. Environment variables:
 
