@@ -69,13 +69,15 @@ async fn get_subscription(
 
 #[derive(Deserialize)]
 struct CheckoutRequest {
-    provider: String, // "chapa" | "santimpay"
+    #[serde(default)]
+    provider: String, // "chapa" | "santimpay"; not needed while pricing is off
     plan: String,
 }
 
 #[derive(Serialize)]
 struct CheckoutResponse {
-    checkout_url: String,
+    /// `None` when the plan started at once, with nothing to pay.
+    checkout_url: Option<String>,
 }
 
 async fn init_checkout(
@@ -91,6 +93,10 @@ async fn init_checkout(
     let plan = plans::by_id(&payload.plan)
         .filter(|plan| plan.price_etb > 0)
         .ok_or_else(|| AppError::BadRequest("Unknown plan.".to_string()))?;
+    if !plans::paid_enabled(&state.pool).await? {
+        start_free(&state, admin.company_id, plan).await?;
+        return Ok(Json(CheckoutResponse { checkout_url: None }));
+    }
     let tx_ref = format!("hujii-{}-{}", admin.company_id.simple(), &Uuid::new_v4().simple().to_string()[..12]);
 
     let checkout_url = match payload.provider.as_str() {
@@ -116,7 +122,29 @@ async fn init_checkout(
     .execute(&state.pool)
     .await?;
 
-    Ok(Json(CheckoutResponse { checkout_url }))
+    Ok(Json(CheckoutResponse { checkout_url: Some(checkout_url) }))
+}
+
+/// Puts the company on a plan without payment, replacing whatever it had. No end
+/// date: one is set if an administrator turns pricing on.
+async fn start_free(state: &AppState, company_id: Uuid, plan: &Plan) -> Result<(), AppError> {
+    let mut tx = state.pool.begin().await?;
+    sqlx::query("UPDATE subscriptions SET status = 'canceled' WHERE company_id = $1 AND status = 'active'")
+        .bind(company_id)
+        .execute(&mut *tx)
+        .await?;
+    sqlx::query("INSERT INTO subscriptions (company_id, provider, status, plan) VALUES ($1, $2, 'active', $3)")
+        .bind(company_id)
+        .bind(plans::EARLY_ACCESS)
+        .bind(plan.id)
+        .execute(&mut *tx)
+        .await?;
+    sqlx::query("UPDATE companies SET status = 'active' WHERE id = $1 AND status <> 'suspended'")
+        .bind(company_id)
+        .execute(&mut *tx)
+        .await?;
+    tx.commit().await?;
+    Ok(())
 }
 
 /// The plan waiting to be paid for by this transaction, if there is one.
