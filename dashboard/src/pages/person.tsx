@@ -35,7 +35,7 @@ export function CategorySplit({ apps }: { apps: AppUsage[] }) {
           <div key={part.id} className={part.color} style={{ width: `${percent(part.seconds, total)}%` }} />
         ))}
       </div>
-      <dl className="grid grid-cols-3 gap-3 text-sm">
+      <dl className="grid gap-3 text-sm sm:grid-cols-3">
         {parts.map((part) => (
           <div key={part.id}>
             <dt className="flex items-center gap-2">
@@ -78,7 +78,7 @@ function Productivity({ employeeId, day }: { employeeId: string; day: string }) 
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 *:min-w-0 lg:grid-cols-3">
         <Card>
           <CardHeader><CardTitle>Active time</CardTitle></CardHeader>
           <CardContent className="flex flex-col items-center gap-3">
@@ -156,14 +156,14 @@ export function PersonDetail() {
       <Card>
         <CardContent className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold">{person.name}</h1>
+            <h1 className="text-2xl font-bold break-words">{person.name}</h1>
             <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
               {person.hostname && <code className="rounded bg-muted px-2 py-0.5 font-mono text-xs">{person.hostname}</code>}
               <PersonStatus person={person} />
               <span>Last seen: {ago(person.last_seen)}</span>
             </div>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap">
             {person.device_id && (
               <Button onClick={() => action.mutate({ path: `/company/devices/${person.device_id}/capture-now`, method: "POST", done: "Screenshot requested. It arrives in a few seconds." })}>
                 <Camera /> Capture now
@@ -196,7 +196,7 @@ export function PersonDetail() {
 
       <Tabs defaultValue="activity">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <TabsList>
+          <TabsList className="w-full sm:w-fit">
             <TabsTrigger value="activity">Activity</TabsTrigger>
             <TabsTrigger value="screenshots">Screenshots</TabsTrigger>
             <TabsTrigger value="productivity">Productivity</TabsTrigger>
