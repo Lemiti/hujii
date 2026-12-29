@@ -11,7 +11,7 @@ use serde::Serialize;
 use serde_json::json;
 use tokio::time::sleep;
 
-use crate::{activity, cache, commands, config, device, screenshot};
+use crate::{activity, block, cache, commands, config, device, screenshot};
 
 #[derive(Clone, Serialize, Default)]
 pub struct Status {
@@ -45,12 +45,17 @@ const PROTECTED: &[&str] = &[
     "searchhost", "startmenuexperiencehost", "shellexperiencehost",
 ];
 
-fn is_protected(window: &ActiveWindow) -> bool {
-    let stem = window
+/// The program's file name without its extension, in lower case.
+fn program_name(window: &ActiveWindow) -> String {
+    window
         .process_path
         .file_stem()
         .map(|name| name.to_string_lossy().to_lowercase())
-        .unwrap_or_default();
+        .unwrap_or_default()
+}
+
+fn is_protected(window: &ActiveWindow) -> bool {
+    let stem = program_name(window);
     window.process_id == std::process::id() as u64 || PROTECTED.contains(&stem.as_str())
 }
 
@@ -91,6 +96,33 @@ async fn refresh_blocklist(client: &Client, token: &str) -> Option<Vec<String>> 
     let list: Vec<String> = response.json().await.ok()?;
     let _ = cache::set_kv("blocklist", &serde_json::to_string(&list).ok()?);
     Some(list)
+}
+
+/// Closes the tab or program in the focused window if a rule matches it. The
+/// screenshot is taken first, so it shows what was blocked, and uploaded last,
+/// so a slow connection does not leave the page open.
+async fn enforce(client: &Client, token: &str, blocklist: &[String], window: &ActiveWindow) {
+    let Some(action) = block::action(blocklist, &window.title, &window.app_name, &program_name(window)) else {
+        return;
+    };
+    let shot = screenshot::capture_primary_screen_png();
+    match action {
+        block::Action::CloseApp => kill_process(window.process_id),
+        // Keys go to whatever has focus, so make sure it is still that page.
+        block::Action::CloseTab => {
+            if !get_active_window().is_ok_and(|now| now.process_id == window.process_id && now.title == window.title) {
+                return;
+            }
+            block::close_tab();
+        }
+    }
+    let sent = match shot {
+        Ok(png) => screenshot::report(client, token, png, "blocklist").await,
+        Err(e) => Err(e),
+    };
+    if let Err(e) = sent {
+        eprintln!("[screenshot] {e}");
+    }
 }
 
 async fn capture(client: &Client, token: &str, trigger: &str) {
@@ -226,12 +258,7 @@ async fn session(client: &Client, token: &str) {
             let window = get_active_window().ok();
 
             if let Some(window) = window.as_ref().filter(|window| !is_protected(window)) {
-                let text = format!("{} {}", window.title, window.app_name).to_lowercase();
-                if blocklist.iter().any(|pattern| !pattern.is_empty() && text.contains(&pattern.to_lowercase())) {
-                    // Capture first, so the screenshot shows what was blocked.
-                    capture(client, token, "blocklist").await;
-                    kill_process(window.process_id);
-                }
+                enforce(client, token, &blocklist, window).await;
             }
 
             let idle = activity::idle_seconds() >= config::IDLE_AFTER_SECS;
