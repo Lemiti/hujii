@@ -14,7 +14,7 @@ mod media;
 mod state;
 mod super_admin;
 
-use axum::{http::HeaderValue, response::Html, routing::get, Router};
+use axum::{http::HeaderValue, response::Html, routing::get, Json, Router};
 use state::AppState;
 use std::net::SocketAddr;
 use tower_http::cors::CorsLayer;
@@ -63,6 +63,8 @@ fn app(state: AppState) -> Router {
     Router::new()
         .route("/", get(|| async { Html(include_str!("../static/index.html")) }))
         .route("/docs", get(|| async { Html(include_str!("../static/docs.html")) }))
+        // For uptime checks; deliberately does not touch the database.
+        .route("/health", get(|| async { Json(serde_json::json!({ "status": "ok" })) }))
         .nest("/api/v1", api_v1)
         .layer(cors)
         .layer(TraceLayer::new_for_http())
