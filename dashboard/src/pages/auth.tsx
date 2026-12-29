@@ -9,11 +9,15 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Logo } from "@/components/shared"
+import { ThemeMenu } from "@/components/theme-picker"
 import { ApiError, api, setSession, type Session } from "@/lib/api"
 
 function AuthLayout({ title, footer, children }: { title: string; footer: ReactNode; children: ReactNode }) {
   return (
-    <div className="grid min-h-svh place-items-center p-4">
+    <div className="relative grid min-h-svh place-items-center p-4">
+      <div className="absolute top-4 right-4">
+        <ThemeMenu />
+      </div>
       <div className="w-full max-w-md space-y-5">
         <Link to="/" className="flex justify-center">
           <Logo />
